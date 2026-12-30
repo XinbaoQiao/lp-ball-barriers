@@ -38,7 +38,7 @@ pdfauthor={},pdfsubject={Interior-point methods and convex lifts}}
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-\pdfbookmark[0]{Two sensors and one error budget}{firstlook}
+\pdfbookmark[0]{Two ways to measure a change in shape}{firstlook}
 \begin{center}
 {\LARGE\bfseries Sharp Bounds for Self-Concordant Barriers\\[4pt]
 on $\ell_p$ Balls and Their Approximate Lifts\par}
@@ -48,26 +48,23 @@ on $\ell_p$ Balls and Their Approximate Lifts\par}
 \begingroup
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
-\guidehead{Two sensors share one error budget}
-Suppose the errors in two readings have sizes $x$ and $y$. Both can be
-as large as one on their own. If one reading is already close to that
-limit, how much room is left for error in the other?
+\guidehead{How can a 1.7\% change leave 25\% more room?}
+Draw the unit circle. In the first quadrant its boundary satisfies
+$x^2+y^2=1$. Now draw $x^{2.1}+y^{2.1}=1$ on the same axes.
+The distance from the origin to the curve changes by less than
+\textbf{1.7\%} in every direction.
 
-A common rule is to square both errors and keep the sum at or below one.
-The boundary is a circle. Change the exponent from 2 to 2.1 and the
-radius changes by less than \textbf{1.7\%} in every direction.
-
-Now fix the first error at $0.9999$. The second can reach about
-$0.01414$ under the old rule and $0.01773$ under the new one.
-That is \textbf{25\% more room} for the second error.
+Put a vertical ruler at $x=0.9999$, just inside the right edge.
+The two heights there are about $0.01414$ and $0.01773$.
+Along the ruler the second region gives us \textbf{25\% more room}.
 % At angle t the radial distance is 1/(cos(t)^p+sin(t)^p)^(1/p).
 % The two bar lengths use (1-0.9999^p)^(1/p) on a common linear axis.
 \begin{center}
 \begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily,inner sep=1pt]
-  \node[anchor=west,font=\sffamily\bfseries] at (0,150) {The whole budget};
-  \node[anchor=west,font=\sffamily\bfseries] at (206,150) {With the first error fixed at 0.9999};
-  \node[anchor=west,text=muted] at (0,134) {Both error magnitudes};
-  \node[anchor=west,text=muted] at (206,134) {Limit on the second error};
+  \node[anchor=west,font=\sffamily\bfseries] at (0,150) {The two boundaries};
+  \node[anchor=west,font=\sffamily\bfseries] at (206,150) {A vertical cut at $x=0.9999$};
+  \node[anchor=west,text=muted] at (0,134) {Distance from the origin};
+  \node[anchor=west,text=muted] at (206,134) {Height above the horizontal axis};
   \begin{scope}[shift={(28pt,22pt)},x=96pt,y=96pt]
     \draw[muted!55] (0,1.05) -- (0,0) -- (1.06,0);
     \draw[ocean,line width=1.4pt,domain=0:90,samples=61,variable=\t]
@@ -78,8 +75,8 @@ That is \textbf{25\% more room} for the second error.
     \node[below left,text=muted] at (0,0) {0};
     \node[below,text=muted] at (1,0) {1};
     \node[left,text=muted] at (0,1) {1};
-    \node[below,text=muted] at (0.5,-0.055) {First};
-    \node[rotate=90,text=muted] at (-0.14,0.5) {Second};
+    \node[below,text=muted] at (0.5,-0.055) {$x$};
+    \node[rotate=90,text=muted] at (-0.14,0.5) {$y$};
   \end{scope}
   \draw[muted!22] (178,3) -- (178,158);
   \draw[wine,dash pattern=on 3pt off 2pt,line width=1.3pt] (207,106)--(229,106);
@@ -97,88 +94,90 @@ That is \textbf{25\% more room} for the second error.
   }
 \end{tikzpicture}
 \end{center}
-The two percentages measure different things. On the left we measure
-from the origin. On the right we measure only the sliver of room left
-once the first error is fixed. Try it with a calculator. Set $x=0.9999$
-and evaluate $y=(1-x^p)^{1/p}$ for each exponent. The largest change
-in radius occurs along the diagonal, where $x=y$. The ratio there is
-$2^{1/42}\approx1.01664$.
 
-\guidehead{Why the difference matters to an optimizer}
-An interior-point method looks for a good solution by moving inside
-the allowed region. It uses a \emph{barrier}, a penalty that rises
-without bound near the edge. The way this penalty bends helps the
-method decide how far it can safely move.
+The ruler measures a thin slice, so a small change in the outline
+can be a large fraction of what is left. To check the numbers, use
+$y=(1-x^p)^{1/p}$ at the given value of $x$. The largest radial change
+occurs on the diagonal, where the ratio is $2^{1/42}\approx1.01664$.
 
-A close match in overall size may tell us little about those last few
-steps. Can we design a different barrier that works just as well when
-the shape changes? The answer depends on how many readings share the
-budget and how much error we can tolerate in the model.
+\guidehead{Why the boundary matters to an optimizer}
+An interior-point method searches inside the allowed region. It uses
+a penalty, called a \emph{barrier}, that rises without bound near the
+edge. How the penalty bends helps the method choose a safe step.
+A number called the \emph{barrier parameter} enters the usual bound
+on how many steps the method takes. Smaller is better.
+
+For the sum of squares the best parameter is one in every dimension.
+For the sum of powers with exponent 2.1 it eventually grows in
+proportion to the dimension. The drawing explains why comparing
+outlines can be deceptive. Proving that \emph{every} barrier faces
+this cost takes a different idea, which we illustrate in
+Section~\ref{coord}.
 
 \newpage
 \thispagestyle{empty}
-\pdfbookmark[0]{What a modeler can change}{choices}
-{\LARGE\bfseries What changes when there are many sensors?\par}
+\pdfbookmark[0]{Testing the idea on water networks}{choices}
+{\LARGE\bfseries Does a simpler shape make a solve faster?\par}
 \medskip
-Imagine combining readings from several sensors into one estimate.
-The picture shows error sizes, but each reading can be too high or
-too low. The weights in the estimate may favor one sensor today and
-spread evenly across thousands tomorrow. We want one model that bounds
-the worst possible error for \emph{every} choice of weights.
+Before choosing pipe diameters, a designer needs to know how water
+would flow through a proposed network. The total water entering each
+junction must cover the local demand and the water leaving it.
+There is a second check. Two routes between the same junctions must
+agree on the change in water pressure after accounting for elevation.
 
-\guidehead{Why a small change can add up}
-A barrier has a number called its \emph{parameter}. A smaller number gives
-a better bound on how many steps a standard interior-point method
-needs. For the sum of squares, the best number is one, whether there
-are two readings or two million.
+\guidehead{Why powers appear in the first place}
+In a common pipe model, doubling the flow multiplies the loss of
+hydraulic head by about $3.61$. The exponent is $1.852$. Integrating
+that law gives a cost with exponent $2.852$. Minimizing the sum
+of those costs under the flow constraints recovers the hydraulic
+equations for the networks we study. Here the exponent comes from the pipe model. The drawing on page
+one was a separate geometric example.
 
-Keep the exponent at 2.1 instead, and the best parameter eventually
-grows in proportion to the number of readings. Even if the exponent
-moves toward 2 as we add sensors, the parameter can keep growing.
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\draw[muted,line width=1.2pt,->] (0,0)--(43,0);
+\draw[muted,line width=1.2pt,->] (205,0)--(249,0);
+\draw[ocean,line width=2.3pt,rounded corners=6pt] (43,0)--(61,23)--(187,23)--(205,0);
+\draw[wine,line width=2.3pt,rounded corners=6pt] (43,0)--(61,-23)--(187,-23)--(205,0);
+\foreach \x/\lab in {43/A,205/B}{
+  \fill[muted] (\x,0) circle (3pt);
+  \node[above=4pt] at (\x,0) {\lab};
+}
+\node[text=ocean,above] at (124,25) {Upper pipe};
+\node[text=wine,below] at (124,-25) {Lower pipe};
+\node at (124,0) {Same endpoints};
+\node[anchor=west,text width=154pt,align=left] at (264,0)
+{A flow split can deliver the right amount of water yet give two different head losses from A to B.};
+\end{tikzpicture}
+\end{center}
 
-The picture alone cannot explain this growth. To see why the number
-of sensors matters, try two ways to combine the readings. Draw the
-weights independently. In one test each sensor gets weight $+1$ or $-1$ at random. In the other, each
-sensor has a one-in-four chance of getting weight $+2$ or $-2$ and
-otherwise gets zero. In both tests the average squared weight is one.
+\guidehead{What happened when we tried grouping pipes}
+The paper gives a way to replace a sum of powers by a simpler
+calculation on groups. We tried using the result as a first guess
+on three public pipe networks, then corrected it until the original
+equations held. On Hanoi, pairing pipes put the cost within
+$0.011\%$ of the optimum. One pipe still missed its head equation
+by $0.284$ metres with the recovered heads.
 
-Squaring a weight of two gives four, which exactly offsets using it
-only a quarter of the time. The worst-case errors do not balance
-so neatly. On average the first test gives a larger error.
-Section~\ref{coord} shows why a barrier with a small parameter cannot
-keep up with the growing gap.
+Including the correction, pairing was slower on all three networks.
+Combining all pipes in one group gave a modest, repeatable saving
+on one network. That first guess is just weighted least squares.
+The test measures grouping as a way to choose a starting point.
+It cannot tell us whether implementing the new barrier itself would
+speed up an interior-point solver.
 
-\guidehead{What a modeler can change}
-Adding extra variables can make a model easier to work with. If the
-set of possible errors must stay exactly the same, however, no choice
-of extra variables can lower the best barrier parameter.
+\guidehead{Two questions to keep separate}
+The theorems describe the best possible parameter on a whole ball.
+A pipe network restricts flows to a slice of that ball, and a solver
+may exploit that structure directly. The timings test one application
+of the grouping construction. Section~\ref{flow} reports the checks
+and explains where the time went.
 
-Suppose the worst-case error is 10 units. Would a bound of 10.6 be
-acceptable? With that 6\% tolerance we can group 10,000 sensors in
-sets of ten at exponent 2.1. Within each group take the square root
-of the sum of squared errors. Apply the original budget rule to the
-1,000 group totals, then rescale to keep all the original possibilities.
-The bound stays within 6\% for every choice of weights. A single
-enclosing ellipsoid would need more than 24\%.
-
-If we keep the exponent at 2.1 and add more sensors, even a 6\%
-tolerance leaves the parameter growing linearly. Now let the exponent
-approach 2 as the number $n$ of readings grows. For $p=2+n^{-1/4}$,
-the best parameter for the exact budget grows like $n^{1/4}$. Yet a
-relative tolerance that tends to zero can keep it bounded.
-Section~\ref{discussion} works out both examples.
-
-\guidehead{What this says about running time}
-The parameter appears in an upper bound on the number of steps.
-A solver may take fewer steps, and the work per step can vary.
-For a single fixed set of weights, one can even compute the worst-case
-error directly. The tradeoff here concerns a model that will be reused.
-
-\medskip
-{\small\sffamily\color{muted}\guidelink{intro}{Main results}\quad
+\smallskip
+{\small\sffamily\guidelink{intro}{Main results}\quad
 \guidelink{ideas}{Proof ideas}\quad
-\guidelink{discussion}{The accuracy threshold}\quad
-\guidelink{smooth}{Extra variables}\par}
+\guidelink{discussion}{Accuracy}\quad
+\guidelink{flow}{Network calculations and timings}\par}
 \endgroup
 \end{titlepage}
 \setcounter{page}{1}
@@ -205,8 +204,9 @@ $p\ne2$, we also determine how many standard cone factors are needed
 to achieve this accuracy.
 \end{abstract}
 \section{Introduction}\label{intro}
-Consider $n$ readings with a shared error budget. If the errors are
-$x_1,\ldots,x_n$, the rule $\sum_i x_i^2\le1$ gives a Euclidean ball.
+On the first page we compared a circle and a nearby curve. To see
+how the dimension enters, start with the Euclidean ball
+$\sum_i x_i^2\le1$.
 On its interior the penalty $-\log(1-\norm x_2^2)$ has parameter one.
 Now replace each square by $|x_i|^p$ with $p=2+n^{-1/4}$. The new
 ball lies between concentric Euclidean balls whose radii have ratio
@@ -241,9 +241,15 @@ Vladu~\cite{vladu} uses adaptive steps and amortization to improve on
 the usual iteration scale for certain problems involving M-matrices.
 
 \subsection{Main results}
-Two inequalities explain the role of the parameter.
-The first controls how quickly its curvature can change along a line.
-The second compares its slope with that curvature. We want the
+Consider the simplest barrier $F(t)=-\log t$ on $t>0$.
+Its slope is $-1/t$, its curvature is $1/t^2$, and its third
+derivative is $-2/t^3$. Although all three grow in magnitude near
+zero, the ratios $|F'''|/(F'')^{3/2}$ and $(F')^2/F''$ stay fixed
+at two and one. We use the same two ratios to test each line
+through a higher-dimensional domain.
+
+The first inequality below controls how quickly curvature can change.
+The second compares the slope with that curvature. We want the
 smallest possible constant $\nu$ in the second inequality.
 A standard self-concordant barrier of parameter $\nu$ on a nonempty open
 convex domain $U$ is a $C^3$ function $F$ with positive definite Hessian
@@ -275,6 +281,37 @@ constants $0<c<C$ such that, with $x=x_{n,p}$,
 In particular $\vstar(B_p^n)\asymp1+nd^3$.
 \end{theorem}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\foreach \x/\v in {0/{1/4},82/{1/2},164/1,246/2,328/4}{
+ \draw[muted!18] (\x,0)--(\x,144);
+ \node[below] at (\x,0) {$\v$};
+}
+\foreach \y/\v in {0/{1/64},36/{1/8},72/1,108/8,144/64}{
+ \draw[muted!22] (0,\y)--(328,\y);
+ \node[left] at (0,\y) {$\v$};
+}
+\draw[muted] (0,144)--(0,0)--(334,0) node[right] {$x$};
+\draw[ocean,line width=1.6pt] (0,24)--(328,120) node[right] {$x^2$};
+\draw[wine,dashed,line width=1.55pt] (0,0)--(328,144) node[right] {$x^3$};
+\fill[black] (164,72) circle(2.3pt);
+\node[anchor=west,text=ocean] at (10,122) {Quadratic term larger};
+\node[anchor=east,text=wine] at (320,30) {Cubic term larger};
+\end{tikzpicture}
+\caption{Reading Theorem~\ref{ball}. Both axes are logarithmic.
+The curves are the two terms in the estimate of the excess, not
+measurements of the optimal parameter. The terms tie at $x=1$, where
+$d=(n-1)^{-1/3}$.}\label{fig:cross}
+\end{figure}
+
+To read the bound, double the distance $d$ at a fixed dimension.
+If $x$ is small, the larger term in the estimate grows by a factor
+of four. If $x$ is large, the dominant term grows by a factor of eight.
+Near the crossing we need both. Section~\ref{sparse} explains the
+cubic term in the total parameter. Section~\ref{lower} explains
+why the smaller deviations from one require a finer argument.
+
 \lead{The sign-symmetry conjecture}
 For $2<p<\infty$, Section~\ref{coord} alone gives
 $\vstar(B_p^n)\ge c'nd^3$ by setting $D=1$ in~\eqref{explicit}.
@@ -292,11 +329,13 @@ quadratic in $d$, a factor of order $1/d$ larger than the cubic term.
 If $p=2$ or $n=1$, the parameter is exactly one.
 
 \lead{Approximations and lifts}
-In the sensor example, the modeler can group readings or add variables
-to describe them. Only the errors in the original coordinates matter
-to the user. We call the higher-dimensional description a \emph{lift} and the map back to
-the original coordinates $\pi$. The factor $D$ limits how much the
-model can overestimate the worst-case error of any weighted sum.
+Adding variables lets a modeler describe a set indirectly. For
+example, the disk can be written as the projection of the region
+$x_1^2<t$, $x_2^2<1-t$. Eliminating $t$ recovers exactly
+$x_1^2+x_2^2<1$. The higher-dimensional region is a \emph{lift}.
+We allow any finite number of added variables and ask how much
+that freedom can lower the parameter. We also allow an independent
+choice of accuracy, the factor $D$ in every linear objective.
 For a bounded full-dimensional open convex $K\subset\R^n$ containing zero
 and $1\le D<\infty$, define
 \[
@@ -353,6 +392,8 @@ their dimensions. This measure is distinct from the number of variables,
 the encoding length and the size of an unrestricted semidefinite lift.
 
 \subsection{The cost of replacing the ball by an ellipsoid}\label{ellipsoid}
+The Euclidean ball gives a reference point for both bounds. We first
+show how to use Theorem~\ref{approx} at a fixed parameter budget.
 Even close to the Euclidean ball, simply replacing the body by the best
 ellipsoid can sacrifice substantially more accuracy than a general
 barrier of bounded parameter requires. To see this, fix a sufficiently
@@ -460,11 +501,17 @@ lift gives a representation lower bound. The converse construction for
 fixed $p$ uses elementary grouping of coordinates.
 
 \subsection{Proof ideas}\label{ideas}
-An accurate approximation preserves the support function up to a
-multiplicative error. This makes the support function a useful way
-to detect a large parameter. When the parameter is barely above one,
-we need finer information. We obtain it from the boundary near a
-single point of the exact ball.
+\lead{How to follow the argument}
+One can read the lower bound at a fixed $p>2$ without any of the
+boundary calculations in Section~\ref{lower}. Start with the two
+random directions in Figure~\ref{fig:directions}. The harder question
+is what happens when a lower bound for the parameter itself drops
+below one. To see why subtracting one helps, start with the explicit
+paraboloid in Section~\ref{average}. Figure~\ref{fig:cancel} explains
+the sign that has to survive the calculation. For the construction,
+start with the grouping example in Section~\ref{end} and then return
+to Section~\ref{upper} to see how one barrier works for every group
+size. The pipe calculation in Section~\ref{flow} can be read separately.
 
 \lead{Compare increments, then replace coordinates}
 Fix $p>2$ and a body $B_p^n\subseteq C\subseteq DB_p^n$. For a
@@ -635,11 +682,12 @@ Appendix~\ref{smooth}, together with the construction that gets around this obst
 
 
 \section{A lower bound stable under approximation}\label{sparse}
-For a vector of weights $y$, the support function $h_C(y)$ gives the
-worst possible weighted error. Subtracting the barrier gives a smoother
-quantity $H(y)$. We will compare the two by doubling the weights and
-measuring the change in $H$. This keeps the error in the comparison
-bounded even for large weights.
+Imagine maximizing a linear function in direction $y$. The support
+function $h_C(y)$ gives its supremum. Subtracting the barrier
+before maximizing gives a smooth function $H(y)$. How well does it
+track the true optimum? Doubling the weight on the objective and
+measuring the change in $H$ lets us bound the error independently
+of the size of $y$.
 
 Let $C$ be bounded, open and convex with $B_p^n\subseteq C\subseteq DB_p^n$,
 and let $F$ have parameter $\nu$ on $C$. Write $h_C$ for the support
@@ -656,14 +704,19 @@ $0\le h_C(z)-\ip{z}{\nabla H(sz)}\le\nu/s$. Integration gives
 \begin{equation}\label{inc}
  0\le (t/2)h_C(z)-H(tz)+H(tz/2)\le\nu\log2 .
 \end{equation}
+This is the first place where the parameter has a concrete job. The
+extra objective value from doubling the scale is $(t/2)h_C(z)$.
+The change in $H$ misses it by at most $\nu\log 2$ because
+$\int_{t/2}^{t}(\nu/s)\dd s=\nu\log2$. We will make two choices of
+the random direction $z$ disagree by more than a small $\nu$ allows.
 
 \subsection{Coordinate replacements for \texorpdfstring{$2<p\le\infty$}{p above two}}\label{coord}
 For the exact ball take $D=1$. In one test each weight is an
 independent random sign. In the other, three quarters of the weights are zero on average
 and the rest have magnitude two. Each weight has mean zero and mean
 square one in both tests. This makes them indistinguishable to any
-quadratic polynomial in expectation. The worst-case weighted errors
-still separate them. To keep this separation when $D>1$, we make
+quadratic polynomial in expectation. The support function can still
+separate them. To keep this separation when $D>1$, we make
 the second test sparser.
 
 Let $B=2D^{1/d}$. A dense coordinate has law $a$, uniform on $\{-1,1\}$.
@@ -677,6 +730,58 @@ $\E\norm{Z^b}_q\le B(n/B^2)^{1/q}$. Hence
  \ge (d/2)n^{1-1/p},
 \end{equation}
 using concavity of $1-2^{-d}$ on $[0,1]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\begin{scope}
+\node[anchor=west,font=\small\sffamily\bfseries] at (-10,111) {One coordinate};
+\draw[muted!55] (0,0)--(185,0);
+\foreach \i/\x in {-2/15,-1/54,0/93,1/132,2/171}{
+  \node[below] at (\x,-1) {$\i$};
+}
+\foreach \x/\y/\c/\v in {15/12/wine/8,54/48/ocean/2,93/72/wine/0,132/48/ocean/2,171/12/wine/8}{
+  \draw[\c,line width=2pt] (\x,0)--(\x,\y);
+  \fill[\c] (\x,\y) circle (3pt);
+  \ifnum\v=0\node[above=1pt,text=\c] at (\x,\y) {$3/4$};
+  \else\node[above=1pt,text=\c] at (\x,\y) {$1/\v$};\fi
+}
+\end{scope}
+\draw[muted!30] (200,-12)--(200,116);
+\begin{scope}[shift={(221pt,0)}]
+\node[anchor=west,font=\small\sffamily\bfseries] at (-4,111) {Average support in 16 dimensions};
+\node[anchor=west,text=ocean] at (-4,83) {All coordinates active};
+\fill[ocean] (0,61) rectangle (152,74);
+\node[anchor=west] at (154,67) {$8$};
+\node[anchor=west,text=wine] at (-4,37) {One in four active on average};
+\fill[wine] (0,15) rectangle (105.347,28);
+\node[anchor=west] at (108,21) {$5.545$};
+\draw[muted!55] (0,5)--(152,5);
+\foreach \x/\val in {0/0,76/4,152/8}{\node[below] at (\x,4) {$\val$};}
+\end{scope}
+\end{tikzpicture}
+\caption{Two tests on the $\ell_4$ ball. Left, the two inner spikes
+form the dense law. The spike at zero and the two outer spikes form
+the sparse law. Each law has mean zero and second moment one.
+Right, the largest linear value averaged over directions separates
+them. The separation survives even though every quadratic has the
+same expectation.}\label{fig:directions}
+\end{figure}
+
+\lead{A numerical example}
+In Figure~\ref{fig:directions}, $C=B_4^{16}$ and $D=1$. The support is
+the $\ell_{4/3}$ norm of the direction. Its value is $16^{3/4}=8$
+for every dense draw. If $K$ counts nonzero coordinates in the sparse
+draw, its value is $2K^{3/4}$. Averaging with the binomial probabilities
+for $K\sim{\rm Bin}(16,1/4)$ gives $5.544565$ to six decimal places.
+Even the simpler bound $2(\E K)^{3/4}=4\sqrt2$ leaves a sizeable gap.
+
+For either law, $\E(a+bZ+cZ^2)=a+c$. This is the reason for choosing
+these probabilities. When we replace one coordinate in a smooth
+function, its quadratic Taylor polynomial contributes exactly zero
+to the difference of expectations. We have to pay only for the
+remainder. The next calculation bounds the cost of changing one coordinate.
+We then add up these costs with a single bound on the gradient.
 
 \lead{One coordinate}
 For $0<u<1$ write $\mu_u=(1-u)a+ub$. Freeze all coordinates except $i$
@@ -830,6 +935,11 @@ parameter $1+\eps$, $\eps>0$. A barrier of parameter one may be tested
 at every such $\eps$. Put $m=n-1$ and $S=md^3$.
 
 \subsection{A common increment on vertical chords}
+Look near $(0,\ldots,0,1)$. If the last coordinate retreats by a
+distance of order $1/R$, the other coordinates can move distances
+of order $R^{-1/p}$. Enlarging each direction at its own rate keeps
+both effects visible. We choose the extra factor $p$ so that the
+limiting boundary has coefficient one.
 For $R>0$ use affine coordinates
 \[
  x_n=1-t/(pR),\qquad x_i=R^{-1/p}y_i\quad(1\le i\le m),
@@ -947,6 +1057,13 @@ After $R\to\infty$, $csS\lesssim s^{3/2}S+\eps$. Fixing $s$ sufficiently
 small proves $\eps\gtrsim S$.
 
 \subsection{Averaging the tangential cubic near parameter one}\label{average}
+The preceding argument detects a departure from a quadratic boundary.
+Here we need to show that a barrier whose parameter is close to one
+cannot bend freely in directions along the boundary. There are three
+quantities to watch. $A$ measures curvature in the normal direction,
+$Q_s$ measures curvature along the boundary after minimization, and
+$T_s$ measures how quickly that tangential curvature changes.
+
 For comparison, take the Euclidean model $t>\norm y_2^2$ with
 $F(y,t)=-\log(t-\norm y_2^2)$. The minimum occurs at
 $t_s=\norm y_2^2+1/s$, so $G_s(y)=s\norm y_2^2+1+\log s$.
@@ -1061,7 +1178,65 @@ A second integration by parts and~\eqref{A} give
     -\int\psi'(A_\sigma-1)\dd u
  \le C\eps+o(1).
 \]
-No pointwise smallness of $\dot A$ is required.
+
+\lead{Which term should cancel?}
+If $Q_\sigma$ grows exactly in proportion to $\sigma$, then
+$Q_\sigma-\dot Q_\sigma=0$. More generally this difference equals
+$-e^u\,\frac{d}{du}(e^{-u}Q_{se^u})$. It measures a change in the
+ratio of curvature to scale. Integrating it with its sign intact is
+what will allow a term proportional to $\sigma$ to drop out.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\draw[ocean,fill=ocean!12,line width=1.25pt] plot coordinates {
+    (0,0) (2.815,0) (5.631,0.002) (8.446,0.205) (11.262,1.722) (14.077,5.583) (16.892,11.422) (19.708,18.138)
+    (22.523,24.731) (25.338,30.583) (28.154,35.416) (30.969,39.178) (33.785,41.938) (36.6,43.818) (39.415,44.959)
+    (42.231,45.496) (45.046,45.547) (47.862,45.216) (50.677,44.59) (53.492,43.738) (56.308,42.718) (59.123,41.575)
+    (61.938,40.346) (64.754,39.059) (67.569,37.737) (70.385,36.398) (73.2,35.055) (76.015,33.719) (78.831,32.397)
+    (81.646,31.095) (84.462,29.818) (87.277,28.569) (90.092,27.349) (92.908,26.16) (95.723,25.003) (98.538,23.877)
+    (101.354,22.782) (104.169,21.718) (106.985,20.685) (109.8,19.68) (112.615,18.704) (115.431,17.754)
+    (118.246,16.83) (121.062,15.931) (123.877,15.055) (126.692,14.202) (129.508,13.369) (132.323,12.556)
+    (135.138,11.761) (137.954,10.983) (140.769,10.222) (143.585,9.475) (146.4,8.743) (149.215,8.023) (152.031,7.314)
+    (154.846,6.616) (157.662,5.928) (160.477,5.248) (163.292,4.576) (166.108,3.91) (168.923,3.25) (171.738,2.594)
+    (174.554,1.943) (177.369,1.294) (180.185,0.646) (183,0) } -- cycle;
+\draw[wine,fill=wine!12,line width=1.25pt] plot coordinates {
+    (183,0) (185.815,-0.646) (188.631,-1.294) (191.446,-1.943) (194.262,-2.594) (197.077,-3.25) (199.892,-3.91)
+    (202.708,-4.576) (205.523,-5.248) (208.338,-5.928) (211.154,-6.616) (213.969,-7.314) (216.785,-8.023)
+    (219.6,-8.743) (222.415,-9.475) (225.231,-10.222) (228.046,-10.983) (230.862,-11.761) (233.677,-12.556)
+    (236.492,-13.369) (239.308,-14.202) (242.123,-15.055) (244.938,-15.931) (247.754,-16.83) (250.569,-17.754)
+    (253.385,-18.704) (256.2,-19.68) (259.015,-20.685) (261.831,-21.718) (264.646,-22.782) (267.462,-23.877)
+    (270.277,-25.003) (273.092,-26.16) (275.908,-27.349) (278.723,-28.569) (281.538,-29.818) (284.354,-31.095)
+    (287.169,-32.397) (289.985,-33.719) (292.8,-35.055) (295.615,-36.398) (298.431,-37.737) (301.246,-39.059)
+    (304.062,-40.346) (306.877,-41.575) (309.692,-42.718) (312.508,-43.738) (315.323,-44.59) (318.138,-45.216)
+    (320.954,-45.547) (323.769,-45.496) (326.585,-44.959) (329.4,-43.818) (332.215,-41.938) (335.031,-39.178)
+    (337.846,-35.416) (340.662,-30.583) (343.477,-24.731) (346.292,-18.138) (349.108,-11.422) (351.923,-5.583)
+    (354.738,-1.722) (357.554,-0.205) (360.369,-0.002) (363.185,0) (366,0) } -- cycle;
+\draw[muted!85,->] (-7,0)--(388,0) node[right] {$x$};
+\foreach \x/\v in {0/-1,122/0,183/{1/2},244/1,366/2}{
+ \draw[muted!30,dashed] (\x,-67)--(\x,67);
+ \node[below] at (\x,-67) {$\v$};
+}
+\node[text=ocean] at (92,48) {area $+3$};
+\node[text=wine] at (274,-48) {area $-3$};
+\node[anchor=west] at (215,38) {$B'(x)=L e^{Lx}g(Lx)$};
+\end{tikzpicture}
+\caption{Cancellation in the boundary term. With $x=u/L$ the graph
+is the density of $e^u g(u)\dd u$ in the $x$ coordinate. Its two
+signed areas add to zero. Taking absolute values first would give six.
+The absolute value on the tangential third derivative stays in place.}
+\label{fig:cancel}
+\end{figure}
+
+To see an admissible weight in Figure~\ref{fig:cancel}, put
+$v=(2x-1)/3$ and $B(x)=3\exp(1-1/(1-v^2))$ for $|v|<1$, zero
+elsewhere. Then $\psi(u)=e^{-u}B(u/L)$ is smooth with the required
+support and is at least $(3/2)e^{-1/8}>1$ on $[0,L]$. The area on
+the left is the rise of $B$ from zero to three. The fall on the
+right cancels it. Thus $\int e^u g(u)\dd u=0$, although
+$\int g(u)\dd u=\int\psi(u)\dd u>0$. In particular, $J_s$ itself
+need not vanish.
+
 
 \lead{The coupled estimates}
 The quantities $Q,T,J$ still depend on $R$. To keep track of uniformity,
@@ -1120,7 +1295,9 @@ Write
 \]
 By~\eqref{diff}, the coefficient of $b_R$ in this expression is
 $(s/2)\int g(u)e^u\dd u=0$, since $g(u)e^u=(\psi(u)e^u)'$.
-This cancellation holds at each finite $R$ on the domain in question.
+The coefficient in the boundary term is the signed integral in
+Figure~\ref{fig:cancel}, multiplied by $s/2$. The
+cancellation holds at each finite $R$ on the domain in question.
 It leaves the value bound
 \[
  \left|V_s(z)-L\textstyle\int\psi\dd u\right|
@@ -1245,6 +1422,12 @@ It is invariant under within-block orthogonal maps and permutations
 of equal-sized blocks. The dimension in~\eqref{block} counts blocks.
 
 \subsection{One smoothing scale near two}
+Small coordinates are the delicate ones. Rounding off $r^p$ near zero
+with a fixed cutoff would move the boundary we are trying to preserve.
+Instead, the cutoff in the original coordinates will shrink as a point
+approaches that boundary. We first construct the rounded function at
+unit scale, then choose its scale from the remaining slack.
+
 Let $0<\eta=|p-2|\le\eta_0$, with $\eta_0$ an absolute small constant.
 Fix a smooth cutoff $\chi$ on $[0,\infty)$, zero on $[0,1]$ and one
 on $[2,\infty)$, valued in $[0,1]$. On each Euclidean block define
@@ -1334,6 +1517,59 @@ The available slack is
 \[
  2-|3\sigma-\sigma^3|=(1-|\sigma|)^2(2+|\sigma|)\ge v^4/2 .
 \]
+Let $a=|\sigma|$ for a moment.
+Since $1-a^2=v^2$, the slack is exactly $v^4(2+a)/(1+a)^2$.
+The coefficient lies between $3/4$ and $2$. This leaves very little
+room near $v=0$, as Figure~\ref{fig:margin} shows.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\foreach \x/\v in {0/0,85/{0.25},170/{0.5},255/{0.75},340/1}{
+  \node[below] at (\x,0) {$\v$};
+  \draw[muted!20] (\x,0)--(\x,114);
+}
+\foreach \y/\v in {0/0,28/0.5,56/1,84/1.5,112/2}{
+  \node[left] at (0,\y) {$\v$};
+  \draw[muted!20] (0,\y)--(340,\y);
+}
+\draw[muted] (0,114)--(0,0)--(347,0) node[right] {$v$};
+\draw[ocean,line width=1.35pt] plot coordinates {
+(0,0) (7.522,0) (15.039,0) (22.55,0.001) (30.049,0.003) (37.534,0.006) (45,0.013) (52.445,0.024) (59.863,0.041)
+    (67.253,0.065) (74.609,0.099) (81.929,0.144) (89.209,0.204) (96.445,0.28) (103.634,0.374) (110.772,0.491)
+    (117.856,0.632) (124.883,0.802) (131.848,1.002) (138.748,1.236) (145.581,1.508) (152.343,1.821) (159.03,2.178)
+    (165.639,2.583) (172.167,3.039) (178.611,3.549) (184.967,4.117) (191.233,4.747) (197.405,5.441) (203.481,6.203)
+    (209.457,7.036) (215.33,7.942) (221.098,8.925) (226.758,9.987) (232.307,11.131) (237.742,12.359) (243.061,13.673)
+    (248.261,15.075) (253.339,16.568) (258.294,18.151) (263.122,19.827) (267.821,21.597) (272.389,23.46)
+    (276.824,25.419) (281.123,27.473) (285.284,29.621) (289.307,31.864) (293.187,34.2) (296.924,36.63)
+    (300.516,39.151) (303.96,41.762) (307.256,44.462) (310.401,47.248) (313.395,50.117) (316.235,53.068)
+    (318.92,56.098) (321.449,59.202) (323.821,62.378) (326.034,65.623) (328.088,68.932) (329.981,72.301)
+    (331.713,75.726) (333.282,79.203) (334.688,82.726) (335.931,86.292) (337.009,89.894) (337.922,93.529)
+    (338.67,97.191) (339.251,100.874) (339.667,104.574) (339.917,108.284) (340,112) };
+\draw[wine,dashed,line width=1.25pt] plot coordinates {
+(0,0) (6.939,0) (13.878,0) (20.816,0) (27.755,0.001) (34.694,0.003) (41.633,0.006) (48.571,0.012) (55.51,0.02)
+    (62.449,0.032) (69.388,0.049) (76.327,0.071) (83.265,0.101) (90.204,0.139) (97.143,0.187) (104.082,0.246)
+    (111.02,0.318) (117.959,0.406) (124.898,0.51) (131.837,0.633) (138.776,0.777) (145.714,0.945) (152.653,1.138)
+    (159.592,1.359) (166.531,1.611) (173.469,1.897) (180.408,2.22) (187.347,2.581) (194.286,2.985) (201.224,3.435)
+    (208.163,3.934) (215.102,4.486) (222.041,5.093) (228.98,5.76) (235.918,6.491) (242.857,7.289) (249.796,8.158)
+    (256.735,9.103) (263.673,10.128) (270.612,11.237) (277.551,12.434) (284.49,13.725) (291.429,15.114)
+    (298.367,16.605) (305.306,18.205) (312.245,19.917) (319.184,21.747) (326.122,23.701) (333.061,25.783)
+    (340,28) };
+\draw[ocean,line width=1.45pt] (18,98)--(42,98) node[right] {Available slack};
+\draw[wine,dashed,line width=1.35pt] (18,77)--(42,77) node[right] {Lower bound $v^4/2$};
+\fill[ocean] (272,23.296) circle (2pt);
+\draw[muted] (272,23.296)--(223,38) node[left] {$0.416$ at $v=0.8$};
+\end{tikzpicture}
+\caption{How much error can the cubic inequality absorb? As the
+tangential component $v$ shrinks, the margin shrinks like its fourth
+power. The dashed curve is the part we actually use.}\label{fig:margin}
+\end{figure}
+
+The substitution $v=\sqrt\tau\,w$ now explains the exponent two.
+The three mixed errors become $\tau^2$ times $w,w^2,w^3$.
+The quartic margin supplies $\tau^2 w^4/2$, enough to dominate
+all three for large $w$. For bounded $w$ the errors already have
+the desired order.
 For each $j=1,2,3$, $C_0\tau^{2-j/2}v^j\le v^4/6+C_1\tau^2$ by
 putting $v=\sqrt\tau\,w$ and bounding the resulting polynomial above.
 Hence the absolute cubic ratio is at most $2+O(\tau^2)$.
@@ -1421,6 +1657,38 @@ the budget by more. A group of $h$ coordinates costs at most a factor
 $h^{d/2}$ in accuracy. We therefore choose the largest group size
 allowed by $D$.
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\foreach \i in {0,...,3}{
+  \begin{scope}[shift={(\i*101pt,0)}]
+    \foreach \j in {0,1,2}{
+      \draw[ocean!70,fill=ocean!6] (20*\j,65) rectangle +(17,15);
+    }
+    \draw[ocean!80,rounded corners=2pt] (-4,61) rectangle (61,84);
+    \draw[muted,->] (28,60)--(28,43);
+    \node at (28,32) {$\|u_{\the\numexpr\i+1\relax}\|_2$};
+    \draw[muted!60] (28,21)--(28,14);
+  \end{scope}
+}
+\draw[muted!60] (28,14)--(331,14);
+\draw[wine,->] (179.5,14)--(179.5,0);
+\node[text=wine,below] at (179.5,0) {Combine the four lengths with exponent $p$};
+\end{tikzpicture}
+\caption{Twelve coordinates, four groups. Each triple becomes one
+Euclidean length. For $p=4$, the resulting norm lies between the
+original norm and $3^{1/4}$ times that norm. This changes the
+function we evaluate. The original twelve coordinates still have to
+satisfy any other constraints.}\label{fig:block}
+\end{figure}
+
+For example, take $p=4$ and a triple $(1,1,1)$. Its Euclidean
+length is $\sqrt3$ and its fourth norm is $3^{1/4}$. The ratio
+$3^{1/4}$ is as large as it can be. A triple $(1,0,0)$ has ratio one.
+This range of ratios is the price of grouping. The gain is that
+the estimate in~\eqref{block} counts four groups in
+Figure~\ref{fig:block}, down from twelve singletons.
+
 Suppose $d>0$. Partition the coordinates into $k=\lceil n/h\rceil$
 blocks of size at most $h=\min(n,\lfloor D^{2/d}\rfloor)$. If $p>2$,
 then $\norm x_p\le N_p(x)\le h^{d/2}\norm x_p$, including infinity.
@@ -1480,39 +1748,14 @@ block lengths and powers. This completes Theorem~\ref{count}.
 
 \clearpage
 \section{Choosing an accuracy target}\label{discussion}
-\lead{A budget for 10,000 sensors}
-Return to the error model on the first page. Take $p=2.1$, so
-$d=1/21$. Suppose we need a safe upper bound on the worst-case
-error for any weighted sum, and we can accept a 6\% overestimate.
-Section~\ref{end} gives a simple way to check a proposed group size.
-For groups of ten the factor is $10^{1/42}\approx1.05635$, within
-the budget. Treating all 10,000 sensors as one group would cost
-$(10{,}000)^{1/42}\approx1.24520$.
+There is a difference between keeping the parameter bounded and
+making it exactly one. For the first task it can be enough to
+group some coordinates. For comparison, Section~\ref{ellipsoid}
+computes the best possible accuracy of a single ellipsoid, on which
+the optimal parameter equals one.
 
-\begin{center}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Model & Number of groups & Worst relative overestimate\\
-\midrule
-Original budget & $10{,}000$ & $0$\\
-Groups of ten & $1{,}000$ & $5.64\%$\\
-One enclosing Euclidean ball & $1$ & $24.52\%$\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The percentages are rounded. The grouped model attains its worst
-ratio when only one sensor has nonzero weight. In that case the
-original worst-case error for unit weight is one and the new one is
-the rescaling factor. No change of center or axes can make a single
-ellipsoid meet the 6\% tolerance, by Section~\ref{ellipsoid}.
-The table counts groups. It gives no timing prediction.
-
-\lead{What happens as the number of sensors grows}
-At a fixed exponent of 2.1, any fixed tolerance still gives linear
-growth of the best parameter. A different picture emerges if
-$p=2+n^{-1/4}$. This agrees with the example at $n=10{,}000$, but now
-the exponent decreases as we add readings. Let the allowed
+\lead{A threshold for the allowed error}
+Return to $p=2+n^{-1/4}$ from the introduction. Let the allowed
 relative overestimate be $a n^{-1/4}\log n$, where $a\ge0$ is fixed.
 This tolerance tends to zero. With $D=1+a n^{-1/4}\log n$,
 Theorem~\ref{approx} gives
@@ -1526,10 +1769,35 @@ stays bounded, as it does for every larger fixed $a$. Using a single
 ellipsoid would require about four times as much relative error,
 since its best error is asymptotic to $\tfrac14 n^{-1/4}\log n$.
 
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\foreach \y/\v in {0/0,52/{1/8},104/{1/4}}{
+  \draw[muted!20] (0,\y)--(345,\y);
+  \node[left] at (0,\y) {$\v$};
+}
+\foreach \x/\v in {0/0,110/{1/32},220/{1/16},330/{3/32}}{
+  \draw[muted!22] (\x,0)--(\x,112);
+  \node[below] at (\x,0) {$\v$};
+}
+\draw[muted] (0,112)--(0,0)--(350,0);
+\draw[ocean,line width=1.6pt] (0,104)--(220,0)--(345,0);
+\foreach \x/\y in {0/104,110/52,220/0} \fill[ocean] (\x,\y) circle (2.45pt);
+\node[right,text=ocean] at (4,107) {Exact ball};
+\node[right,text=ocean] at (116,55) {Half the threshold};
+\node[above,text=ocean] at (281,7) {Bounded};
+\node[rotate=90] at (-46,55) {Growth exponent};
+\node[below] at (172,-19) {Allowed error coefficient $a$};
+\end{tikzpicture}
+\end{center}
+The plot shows the exponent $\max(1/4-4a,0)$ in the order of the
+optimal parameter. It reaches zero at $a=1/16$. The horizontal segment
+means that the parameter stays bounded. It does not assert that the
+parameter equals one.
+
 \lead{Scope of the guarantee}
 We require one formulation to work
-for all linear objectives. For a single objective on the ball, duality
-already gives the optimum. Nor can the lower bound hold for every
+for all linear objectives. For one fixed objective $z$, its supremum is simply the dual
+norm $\norm z_{p'}$, with $1/p+1/p'=1$. Nor can the lower bound hold for every
 affine section in a regression problem. A line through the origin
 cuts out a bounded interval, which has parameter one. Even when the
 parameter is small, evaluating a barrier may be difficult. The projection
@@ -1547,9 +1815,204 @@ scale across blocks. A uniform factor count would tell us how much
 it costs to realize a small parameter using standard cones.
 
 \clearpage
+\section{A test on water distribution networks}\label{flow}
+
+A designer evaluating a proposed set of pipe diameters needs the
+flow in each pipe and the pressure at each junction. The same calculation
+can be repeated for many proposed designs~\cite[Section~4.3]{water}.
+We ask a narrow computational question. Is it faster to solve a
+grouped approximation first and use it to initialize a solve of the
+original equations?
+
+\subsection{From a pipe law to a convex objective}
+Fix the demands at the junctions and the head at one source. Consider
+open pipes with no pumps, valves or minor losses. Give each pipe an
+orientation and let $q_e$ be its signed flow. Write $B$ for the node--pipe
+incidence matrix with the source row removed and inflow positive.
+Then $Bq=b$ means that the net inflow at each junction is its demand.
+
+Hydraulic head measures elevation plus pressure head in units of length.
+On pipe $e=(i,j)$, the Hazen--Williams law gives the drop
+$H_i-H_j=r_e|q_e|^{0.852}q_e$ with $r_e>0$ fixed by length, diameter
+and roughness~\cite{epa}. Integrating this expression in flow gives the
+strictly convex problem
+\begin{equation}\label{wateropt}
+ \min_{Bq=b} E(q),\qquad
+ E(q)=\frac1p\sum_e r_e |q_e|^p,\qquad p=2.852 .
+\end{equation}
+Indeed, stationarity is $\nabla E(q)=B^\top\lambda$. Setting
+$\lambda_i=H_{\rm source}-H_i$ gives the required drop on every pipe.
+The source contributes a constant since its total supply is fixed.
+The potential $E$ is a mathematical objective. It is not a measured
+electricity bill.
+
+Set $x_e=r_e^{1/p}q_e$. Minimizing $E$ is equivalent to finding the
+smallest $\ell_p$ ball that meets the conservation equations in these
+coordinates. Replace $\norm x_p$ by the block norm $N_p$ from
+Section~\ref{upper}. The constant scaling of the ball does not change
+the minimizer. For groups of at most $h$ pipes, the grouped minimizer
+$\widehat q$ and the true minimizer $q^*$ satisfy
+\[
+ E(\widehat q)\ \le\ N_p(\widehat x)^p/p
+ \ \le\ N_p(x^*)^p/p
+ \ \le\ h^{p/2-1}E(q^*).
+\]
+Already for pairs the factor is $2^{0.426}\approx1.34$. More importantly,
+an objective bound alone need not control the head equations.
+
+\lead{A small objective error can hide an inconsistent flow}
+Consider the two parallel pipes on the second page with resistances
+$1$ and $R$, carrying total flow one. Equal head drops require
+$q_2/q_1=R^{-1/(p-1)}$. Putting both pipes in one group instead minimizes
+$q_1^2+R^{2/p}q_2^2$, giving $q_2/q_1=R^{-2/p}$. At this split, the ratio
+of the second drop to the first is $R^{2/p-1}$. As $R$ grows it tends
+to zero, although both pipes connect the same points. Meanwhile the
+two objective values both tend to $1/p$, since $R q_2^p$ tends to zero
+for either split. Conservation and a nearly optimal cost can therefore
+coexist with a head mismatch approaching one.
+
+\subsection{What we timed}
+We used the published pipe diameters and demands in three public
+EPANET input files~\cite{inputs}. Fossolo models a district of Bologna
+\cite{fossolo}. These are static benchmark models, not field measurements.
+The test solves for flow at fixed demands. It does not select diameters
+or certify that the resulting pressures meet service requirements.
+For example, the minimum pressure head in the Hanoi input at the
+computed flow is only about $0.85$ m.
+
+\lead{Direct solves}
+The cycle method starts at the minimum Euclidean norm flow satisfying
+$Bq=b$ and applies Newton's method in the null space of $B$. Each
+step redistributes flow around loops without changing net inflow.
+The resistance control instead starts by minimizing $\sum_e r_eq_e^2$.
+A third solver eliminates pipe updates and solves for nodal heads.
+Our small dense implementations use the equations in~\cite{cycles,epa}.
+We did not time EPANET or an optimized sparse implementation.
+
+\lead{Grouped starts}
+With a single group, minimizing $N_p$ is weighted least squares with
+weights $r_e^{2/p}$. For pairs we start there, solve the grouped problem
+by Newton's method, and then switch to the original equations. Pairs
+follow the input order or a fixed random permutation, with a singleton
+left over if necessary. All grouped runs use the same final cycle solver
+as the first two controls. They test the geometry of Section~\ref{end}.
+They do not implement the implicit barrier in Section~\ref{upper}.
+
+\begin{table}[htbp]
+\centering
+\caption{Milliseconds per complete call. Each column is a separate
+network. The last three rows include correction back to the original
+problem. The first three rows are the controls.}\label{tab:water}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Fossolo & Hanoi & New York tunnels\\
+Pipes / independent loops & 58 / 22 & 34 / 3 & 21 / 2\\
+\midrule
+Cycle Newton           & 0.707 & 0.363 & 0.230\\
+Resistance start       & 0.618 & 0.312 & 0.244\\
+Nodal Newton           & 0.634 & 0.359 & 0.215\\
+\midrule
+One group              & 0.566 & 0.312 & 0.223\\
+Pairs in file order    & 0.863 & 0.431 & 0.382\\
+Shuffled pairs         & 0.957 & 0.501 & 0.400\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\lead{Timing boundary}
+We used Python 3.14, NumPy 2.5.2 and an Intel Core Ultra 9 275HX,
+requesting one numerical library thread. Timing runs from parsing
+input bytes already in memory through matrix construction, initialization,
+solution, correction and head recovery. It excludes file transfer,
+imports, disk access and the separate checks below. In each of three
+fresh processes we warmed each method twice, then ran 31 batches in
+shuffled method order with ten fresh calls per method per batch.
+Table~\ref{tab:water} gives the median of the three process medians.
+Repeated calls measure timing variation on the same three problems.
+
+\subsection{Where the time went}
+Neither pairing rule beat the fastest direct control by the process median
+on any network. On Fossolo, a resistance start needed nine original
+Newton steps. Pairing in file order cut that to six but needed six
+grouped steps first. The number of free flow variables was still 22.
+Replacing the norm changed the cost function without shrinking the
+linear systems. Figure~\ref{fig:steps} separates the two kinds of work.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
+\fill[ocean] (51,145) rectangle +(14,8);
+\node[right] at (70,149) {Steps on pairs};
+\fill[wine] (183,145) rectangle +(14,8);
+\node[right] at (202,149) {Steps on original pipes};
+\foreach \x in {0,3,6,9,12}{
+  \draw[muted!22] (21*\x,15)--(21*\x,130);
+  \node[below] at (21*\x,14) {\x};
+}
+\node[left] at (-4,111) {Resistance start};
+\node[left] at (-4,75) {One group};
+\node[left] at (-4,39) {Pairs in file order};
+\fill[wine] (0,102) rectangle (189,120);
+\fill[wine] (0,66) rectangle (168,84);
+\fill[ocean] (0,30) rectangle (126,48);
+\fill[wine] (126,30) rectangle (252,48);
+\foreach \x/\y/\v in {94.5/111/9,84/75/8,63/39/6,189/39/6}{
+ \node[text=white] at (\x,\y) {\bfseries \v};}
+\node[below] at (126,-3) {Newton updates};
+\end{tikzpicture}
+\caption{Fossolo. Pairing saves three updates on the original equations
+but adds six updates on the approximation. The one-group start needs
+only a linear solve before correction. The bars count Newton updates
+only. Table~\ref{tab:water} includes all setup and correction costs.}
+\label{fig:steps}
+\end{figure}
+
+The single group saved one original Newton step on Fossolo. Against
+the fastest control in each process, the median paired ratios of
+control time to single-group time were $1.079$, $1.062$ and $1.083$.
+It won 63 of 93 paired batches there. On Hanoi it won 50 of 93,
+with ratios $1.016$, $0.971$ and $1.090$. On New York it won 32 of
+93, with ratios $0.921$, $0.936$ and $0.951$. A modest benefit from
+a particular quadratic starting point on one small network is
+insufficient evidence of an algorithmic speedup from the barrier theorem.
+
+\newpage
+\lead{Checking the answer}
+We recomputed net inflows, signed pipe drops and the dual objective
+$b^\top\lambda-\sum_e |(B^\top\lambda)_e|^{p'}/(p'r_e^{p'-1})$,
+where $p'=p/(p-1)$. The tolerances were $10^{-9}$ m$^3$/s for maximum
+flow imbalance, $10^{-6}$ m for maximum pipe head residual, and
+$10^{-8}$ for the absolute primal--dual difference divided by $E$.
+All 18 method--network combinations passed on the original equations
+in all three processes. The largest observed residuals were
+below $1.5\,10^{-13}$ m$^3$/s, $2.7\,10^{-9}$ m and $6\,10^{-15}$,
+respectively. We checked one saved solution for each method, network
+and process, 54 in all. We also compared the last output of each
+timed batch to its saved solution.
+
+None of the nine grouped starts passed before correction. For the
+file-order pairs on Hanoi, the original potential was just $0.0107\%$
+above optimum, yet the largest pipe residual was $0.284$ m after
+least-squares head recovery. Fewer groups give a smaller parameter
+bound for the whole ball. They do not make this hydraulic error small.
+
+\lead{Practical implication}
+For these three instances there is little reason to solve a paired
+problem first. The quadratic start is cheap enough to test against
+an existing initializer. The pipe law fixes $p=2.852$. Our proof
+does not put this exponent in the small neighborhood of two required
+by the implicit barrier. A direct test of that barrier would need a
+problem in its proven range and an interior-point solver that counts
+the cost of finding the slack and solving the Newton systems.
+
+The \href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/hydraulics.py}{reproduction script}
+and \href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/timings.csv}{batch timings}
+include the input hashes, method definitions and per-process results.
+
+\clearpage
 \appendix
 \section{Projection of the infimal parameter}\label{smooth}
-Imagine fixing the sensor errors and then minimizing the barrier
+Imagine fixing the original variables and minimizing the barrier
 over all auxiliary variables. The minimum may fail to exist. We give
 an example at the end of this appendix. Lemma~\ref{slices} replaces
 the unbounded lift by bounded pieces, enough to prove the order bounds.
@@ -1741,13 +2204,17 @@ all barriers is the separate argument in Section~\ref{lower}.
 \section*{Use of AI}
 OpenAI Codex contributed to the formulation of the bounds, the design
 and derivation of the proofs, searches for counterexamples, the
-literature review and the writing of all sections. Separate sessions
+literature review, the numerical diagnostic and the writing of all
+sections. Separate sessions
 examined the arguments in Sections~\ref{coord} and~\ref{average} and
 Appendix~\ref{smooth}, and reviewed the manuscript as a whole.
 These model reviews give no independent human verification of the proofs.
 
 \clearpage
-\begin{thebibliography}{BCLL18}
+\begingroup
+\small
+\begin{thebibliography}{TBEPV20}
+\setlength{\itemsep}{4pt}
 \bibitem[BCLL18]{bcll}
 S\'ebastien Bubeck, Michael B. Cohen, Yin Tat Lee and Yuanzhi Li.
 An homotopy method for $\ell_p$ regression provably beyond self-concordance
@@ -1806,5 +2273,29 @@ Faster interior point methods for M-matrices. \arx{2504.20619}, 2025.
 \bibitem[ZFD26]{zfd}
 Rui-Jin Zhang, Wenhao Fu and Yu-Hong Dai. The optimal barrier parameter of
 the three-dimensional power cone. \arx{2611.06404}, 2026.
+\bibitem[AS16]{cycles}
+Edo Abraham and Ivan Stoianov.
+An efficient null space inexact Newton method for hydraulic simulation
+of water distribution networks. \arx{1602.02630}, 2016.
+\bibitem[EPA22]{epa}
+EPANET 2.2 User Manual.
+\href{https://epanet-manual.readthedocs.io/en/latest/3_network_model.html}{Chapter 3, pipe head loss}
+and \href{https://epanet-manual.readthedocs.io/en/latest/analysis_algorithms.html}{Section 13.1, hydraulic analysis}.
+\bibitem[FOS]{fossolo}
+University of Exeter, Centre for Water Systems.
+\href{https://www.exeter.ac.uk/research/centres/cws/resources/benchmarks/pareto/}{Water distribution network design benchmarks, Fossolo}.
+See also the
+\href{https://ascelibrary.org/doi/10.1061/JWRMD5.WRENG-6551}{description of the Bologna district model}.
+\bibitem[KIOS]{inputs}
+KIOS Research and Innovation Center of Excellence.
+\href{https://github.com/KIOS-Research/EPANET-Benchmarks/tree/aaa7346607f080ecea7fae834944739b3385ba32}{EPANET benchmark collection}, snapshot
+\texttt{aaa7346}. Files \texttt{foss\_poly\_1.inp},
+\texttt{Hanoi.inp} and \texttt{nytun.inp}.
+\bibitem[TBEPV20]{water}
+Byron Tasseff, Russell Bent, Marina A. Epelman, Donatella Pasqualini
+and Pascal Van Hentenryck.
+Exact mixed-integer convex programming formulation for optimal water
+network design. \arx{2010.03422}, 2020.
 \end{thebibliography}
+\endgroup
 \end{document}

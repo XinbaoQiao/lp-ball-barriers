@@ -1,60 +1,44 @@
-# When two constraints look almost the same
+# Does a simpler constraint make an optimization problem faster?
 
-[Read the illustrated guide and full paper (PDF)](Barriers.pdf) · [LaTeX source](Barriers.tex)
+[Illustrated paper (PDF)](Barriers.pdf) · [LaTeX](Barriers.tex) · [Reproduction script](hydraulics.py) · [Batch timings](timings.csv)
 
-Suppose two sensors can each be off by one unit, but they share an error budget. The usual rule is to square the two errors and keep the sum at or below one.
+A pipe designer needs to know how water would flow through a proposed network. The pipes must deliver the right amount of water to each junction. They must also agree on pressure. Two pipes connecting the same points cannot give different losses of hydraulic head.
 
-Change the exponent from 2 to 2.1. The radius of the allowed region changes by less than **1.7%** in every direction. On a plot the curves almost overlap.
+Those two checks are easy to separate. In a calculation on the public Hanoi network, an approximate solution conserved water and came within **0.011%** of the optimal mathematical cost. With the recovered heads, one pipe still missed its head equation by **0.284 metres**.
 
-How much room is left for the second error if the first is already 0.9999?
+We tested whether using the approximation as a first guess saved time once the original equations had to hold. **Pairing pipes was slower on all three networks.** A single quadratic first guess gave a small, repeatable saving on one. This tests grouping as a way to choose a starting point. The paper also constructs a barrier for exponents very close to two. Its proof gives no guarantee that the pipe exponent, 2.852, is close enough. We did not test that barrier in a solver.
 
-| Budget rule for the error magnitudes | Limit on the second error |
-| --- | ---: |
-| Square both | 0.01414 |
-| Raise both to the power 2.1 | 0.01773 |
+## Where the mathematics enters
 
-The second sensor now has **about 25% more room**. The first percentage compares the size of the whole region. The second compares the thin slice left after fixing one reading. The [first page of the PDF](Barriers.pdf) shows both views.
+For an open pipe, the [Hazen–Williams law](https://epanet-manual.readthedocs.io/en/latest/3_network_model.html) says that the magnitude of the head loss grows like the flow magnitude raised to the power 1.852. Integrating gives the power 2.852. Minimizing a weighted sum of those powers, subject to flow conservation, solves the [fixed-demand hydraulic problem](https://arxiv.org/abs/2010.03422) for these networks.
 
-## Why an optimizer cares
+The paper studies the shapes defined by sums of powers. One construction groups coordinates and uses ordinary Euclidean length within each group. In the pipe calculation, grouping changes the objective. It leaves the flow constraints in place. We therefore correct each first guess by solving the original equations.
 
-An interior-point method searches for a solution from inside the allowed region. It uses a penalty that rises steeply near the edge. This penalty is called a *barrier*. The way it bends helps the method decide how far it can safely move.
+| Complete call, milliseconds | Fossolo | Hanoi | New York tunnels |
+| --- | ---: | ---: | ---: |
+| Cycle Newton | 0.707 | 0.363 | 0.230 |
+| Resistance-weighted start | 0.618 | 0.312 | 0.244 |
+| Nodal Newton | 0.634 | 0.359 | 0.215 |
+| One group, then correction | 0.566 | 0.312 | 0.223 |
+| File-order pairs, then correction | 0.863 | 0.431 | 0.382 |
+| Shuffled pairs, then correction | 0.957 | 0.501 | 0.400 |
 
-The usual upper bound on the number of steps depends on a number called the *barrier parameter*. With a sum of squares, the best parameter is one, however many sensors there are. With exponent 2.1, it eventually grows in proportion to the number of sensors.
+The first three rows are controls. On Fossolo, a resistance-weighted start took nine Newton updates. Pairing cut that to six but required six additional updates on the approximation. One group needed eight original updates after a weighted least-squares solve. That simple initialization could be used without the barrier theorem.
 
-Could a clever choice of barrier avoid that growth? The paper shows why every standard self-concordant barrier faces the same limitation. Even adding extra variables cannot lower the best parameter if the original set of possible errors must stay exactly the same.
+These are three small, static [public network models](https://github.com/KIOS-Research/EPANET-Benchmarks/tree/aaa7346607f080ecea7fae834944739b3385ba32). Fossolo represents a district of Bologna. We used the published pipe sizes and demands. We did not measure a running utility, certify service pressures, choose pipe diameters, or benchmark the EPANET executable. Section 8 gives the model, accuracy checks and timings.
 
-## A choice for the modeler
+## The theory in one example
 
-Imagine combining readings into a weighted sum. We want one model that gives a safe estimate of the worst possible error whenever the weights change.
+Start with a circle. Change the exponent in its equation from 2 to 2.1. The radius changes by less than 1.7% in every direction. Yet near the edge a vertical slice can get 25% taller. The first page draws both comparisons.
 
-If the worst case is 10 units, would a bound of 10.6 be acceptable? With a tolerance of 6%, we can use a slightly larger set, provided we keep that promise for **every** choice of weights.
+An interior-point method uses a penalty called a barrier to stay inside the region. Its parameter affects the usual upper bound on the number of steps. The Euclidean ball has a barrier of parameter one in any dimension. With any other fixed exponent, even the best parameter eventually grows in proportion to the dimension.
 
-Take 10,000 sensors and an exponent of 2.1. Group the sensors in sets of ten. In each group, take the square root of the sum of squared errors. Apply the original budget rule to those 1,000 group totals and rescale to cover all the possibilities we started with.
+What if the exponent itself approaches two? For $p=2+n^{-1/4}$ the shape gets closer and closer to the Euclidean ball, yet the optimal parameter grows like $n^{1/4}$. Allow a relative overestimate of $n^{-1/4}\log(n)/16$ in every linear objective and it stays bounded. That tolerance tends to zero.
 
-| Model | Worst overestimate, rounded |
-| --- | ---: |
-| Original budget | 0% |
-| Groups of ten | 5.64% |
-| Best single enclosing ellipsoid | 24.52% |
-
-Grouping meets the 6% tolerance. Even the best single ellipsoid misses it. Section 7 shows the calculation.
-
-If we keep the exponent at 2.1 as we add sensors, any fixed tolerance still leaves the parameter growing linearly. If the exponent moves toward 2, even a shrinking tolerance can make a big difference.
-
-## How much accuracy is enough?
-
-Let $n$ be the number of sensors and set $p=2+n^{-1/4}$. The budget gets closer to a Euclidean ball as $n$ grows. Write $e=n^{-1/4}\log(n)/16$ for a relative tolerance that tends to zero.
-
-| Allowed overestimate of the worst case | How the best barrier parameter grows |
-| --- | --- |
-| None | In proportion to $n^{1/4}$ |
-| Half the tolerance, $e/2$ | In proportion to $n^{1/8}$ |
-| The full tolerance, $e$ | Stays bounded as $n$ grows |
-
-The best enclosing ellipsoid needs roughly four times that last tolerance. These are large-dimension estimates. The parameter enters an upper bound on the step count. The table cannot predict a solver's running time.
+This result concerns the entire ball. Flow conservation restricts us to a slice. The paper makes no lower-bound claim about actual iteration counts on such a slice.
 
 <details>
-<summary>The general bounds for any dimension and exponent</summary>
+<summary>General bounds and notation</summary>
 
 Write $B_p^n$ for the open unit ball, $\nu_{\ast}$ for the infimum over all standard self-concordant barriers, and $d=|1-2/p|$. With $x=(n-1)^{1/3}d$, the excess over one satisfies
 
@@ -75,12 +59,26 @@ At $p=4$ this gives $\Theta(1+n/D^4)$. Even allowing a factor of two in every ob
 
 </details>
 
-## Where to find the proofs
+## A route through the figures
 
-The working paper is titled *Sharp Bounds for Self-Concordant Barriers on ℓₚ Balls and Their Approximate Lifts*.
+- **Figure 1** shows where the two terms in the bound exchange roles.
+- **Figure 2** compares two random directions that agree on every quadratic test. Section 3.1 uses them to address the [Bubeck–Cohen–Lee–Li conjecture](https://arxiv.org/abs/1711.01328v2).
+- **Figure 3** explains why the sign matters in Section 4.3. Two areas cancel before we differentiate.
+- **Figures 4 and 5** show how much error a barrier can absorb and how coordinates are grouped.
+- **Section 7** plots the accuracy threshold. **Figure 6** in Section 8 counts the work that the approximation adds on Fossolo.
 
-- **Section 3.1** compares weights spread over all sensors with larger weights on a random subset. It addresses a [conjecture of Bubeck, Cohen, Lee and Li](https://arxiv.org/abs/1711.01328v2) about barriers with no symmetry assumptions.
-- **Sections 4.3 and 4.4** explain how the parameter first rises above one as the exponent moves away from two.
-- **Sections 5–7** show how to group coordinates and derive the tradeoff in the table. **Appendix A** explains why adding variables cannot lower the best parameter for an exact representation of a bounded set.
+## Reproduce the local diagnostic
 
-December 2026. OpenAI Codex contributed to the mathematics, proof checks and writing. The PDF describes its role. To build the paper with a LaTeX installation that includes TikZ, run `pdflatex Barriers.tex` three times.
+With Python 3.11 or later and NumPy, run
+
+```sh
+python hydraulics.py --output run1.json
+```
+
+The script reads three small files from a pinned GitHub revision, checks their SHA-256 hashes, prints a CSV summary and saves the solutions and timing samples. For offline use, pass `--inputs DIR` with the same bytes named `FOS.inp`, `HAN.inp` and `NYT.inp`. Run in three fresh processes with different output names to reproduce the protocol. Times will vary.
+
+Each process uses two warmups and 31 paired batches of ten fresh calls per method and network. The table reports the median of the three process medians. Each call includes parsing in-memory bytes, setup, solution, correction and head recovery. File transfer, imports, external verification and disk access are excluded. The check uses maximum flow imbalance of $10^{-9}$ cubic metres per second, maximum head residual of $10^{-6}$ metres and relative primal–dual discrepancy of $10^{-8}$. All 18 combinations passed after the original solve in each of three processes. We checked 54 saved solutions and compared the last output of each batch to the matching saved solution. None of the nine grouped starts passed before correction.
+
+The CSV contains one row per process, network and method. The speed columns summarize the 31 ratios of the fastest control's batch time to that method's batch time. A value above one favors the method. The control is chosen by process median, once per network. Batch quantiles describe variation in repeated timings, not confidence intervals.
+
+*Sharp Bounds for Self-Concordant Barriers on ℓₚ Balls and Their Approximate Lifts*. Working paper, December 2026. OpenAI Codex contributed to the mathematics, diagnostic and writing. The PDF describes its role. Build with TikZ and three runs of `pdflatex Barriers.tex`.
