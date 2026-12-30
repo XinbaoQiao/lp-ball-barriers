@@ -38,25 +38,25 @@ pdfauthor={},pdfsubject={Interior-point methods and convex lifts}}
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-\pdfbookmark[0]{Two ways to measure a change in shape}{firstlook}
+\pdfbookmark[0]{Radius and slice height}{firstlook}
 \begin{center}
 {\LARGE\bfseries Sharp Bounds for Self-Concordant Barriers\\[4pt]
 on $\ell_p$ Balls and Their Approximate Lifts\par}
 \medskip
-{\sffamily\small\color{muted}Working paper \enspace$\cdot$\enspace December 2026\par}
+{\sffamily\small\color{muted}Working paper, December 2026\par}
 \end{center}
 \begingroup
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
-\guidehead{How can a 1.7\% change leave 25\% more room?}
-Draw the unit circle. In the first quadrant its boundary satisfies
-$x^2+y^2=1$. Now draw $x^{2.1}+y^{2.1}=1$ on the same axes.
-The distance from the origin to the curve changes by less than
-\textbf{1.7\%} in every direction.
+\guidehead{A circle and a nearby curve}
+The two curves on the left nearly coincide. One is the unit circle
+$x^2+y^2=1$. The other has equation $x^{2.1}+y^{2.1}=1$ in the
+first quadrant. Along any ray from the origin, the distance to the
+boundary increases by less than $1.7\%$.
 
-Put a vertical ruler at $x=0.9999$, just inside the right edge.
-The two heights there are about $0.01414$ and $0.01773$.
-Along the ruler the second region gives us \textbf{25\% more room}.
+Near the right edge, the difference is easier to see in a vertical
+slice. At $x=0.9999$ the circle reaches a height of $0.01414$.
+The second curve reaches $0.01773$, about $25\%$ higher.
 % At angle t the radial distance is 1/(cos(t)^p+sin(t)^p)^(1/p).
 % The two bar lengths use (1-0.9999^p)^(1/p) on a common linear axis.
 \begin{center}
@@ -95,43 +95,43 @@ Along the ruler the second region gives us \textbf{25\% more room}.
 \end{tikzpicture}
 \end{center}
 
-The ruler measures a thin slice, so a small change in the outline
-can be a large fraction of what is left. To check the numbers, use
-$y=(1-x^p)^{1/p}$ at the given value of $x$. The largest radial change
-occurs on the diagonal, where the ratio is $2^{1/42}\approx1.01664$.
+At this point the slice is so short that an extra $0.00359$ accounts
+for a quarter of its original height. The heights follow from
+$y=(1-x^p)^{1/p}$. The largest change in radius occurs on the
+diagonal, where the ratio is $2^{1/42}\approx1.01664$.
 
-\guidehead{Why the boundary matters to an optimizer}
-An interior-point method searches inside the allowed region. It uses
-a penalty, called a \emph{barrier}, that rises without bound near the
-edge. How the penalty bends helps the method choose a safe step.
-A number called the \emph{barrier parameter} enters the usual bound
-on how many steps the method takes. Smaller is better.
+\guidehead{Step size near the boundary}
+An interior-point method adds a penalty to the objective to keep
+its iterates inside the feasible region. This penalty, called a
+\emph{barrier}, tends to infinity at the boundary. Its curvature
+helps determine the length of a Newton step. The usual upper bound
+on the number of steps depends on a quantity called the
+\emph{barrier parameter}.
 
-For the sum of squares the best parameter is one in every dimension.
-For the sum of powers with exponent 2.1 it eventually grows in
-proportion to the dimension. The drawing explains why comparing
-outlines can be deceptive. Proving that \emph{every} barrier faces
-this cost takes a different idea, which we illustrate in
-Section~\ref{coord}.
+For a sum of squares, the best possible parameter is one in every
+dimension. With exponent $2.1$, it grows in proportion to the
+dimension. The two curves illustrate a limitation of comparing radii
+alone. Section~\ref{coord} compares the optimal values of linear
+objectives drawn from two distributions.
 
 \newpage
 \thispagestyle{empty}
-\pdfbookmark[0]{Testing the idea on water networks}{choices}
-{\LARGE\bfseries Does a simpler shape make a solve faster?\par}
+\pdfbookmark[0]{Flow in a water network}{choices}
+{\LARGE\bfseries Flow in a water network\par}
 \medskip
-Before choosing pipe diameters, a designer needs to know how water
-would flow through a proposed network. The total water entering each
-junction must cover the local demand and the water leaving it.
-There is a second check. Two routes between the same junctions must
-agree on the change in water pressure after accounting for elevation.
+A designer evaluating pipe diameters needs the flow in each pipe
+and the pressure at each junction. The water entering a junction must
+supply the local demand and the flow leaving it. In addition, any two
+routes between the same junctions must give the same change in
+hydraulic head, the sum of elevation and pressure head.
 
-\guidehead{Why powers appear in the first place}
-In a common pipe model, doubling the flow multiplies the loss of
-hydraulic head by about $3.61$. The exponent is $1.852$. Integrating
-that law gives a cost with exponent $2.852$. Minimizing the sum
-of those costs under the flow constraints recovers the hydraulic
-equations for the networks we study. Here the exponent comes from the pipe model. The drawing on page
-one was a separate geometric example.
+\guidehead{The relation between flow and head loss}
+Under the Hazen--Williams law, head loss in a pipe is proportional
+to flow magnitude raised to the power $1.852$. Doubling the flow
+therefore multiplies the loss by about $3.61$. Integrating the law
+gives a cost proportional to flow magnitude raised to the power
+$2.852$. For the networks studied here, the flow that minimizes the
+total cost subject to conservation satisfies the head equations.
 
 \begin{center}
 \begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily]
@@ -147,31 +147,30 @@ one was a separate geometric example.
 \node[text=wine,below] at (124,-25) {Lower pipe};
 \node at (124,0) {Same endpoints};
 \node[anchor=west,text width=154pt,align=left] at (264,0)
-{A flow split can deliver the right amount of water yet give two different head losses from A to B.};
+{Both pipes connect A to B. A split that conserves water can still give different head losses along the two pipes.};
 \end{tikzpicture}
 \end{center}
 
-\guidehead{What happened when we tried grouping pipes}
-The paper gives a way to replace a sum of powers by a simpler
-calculation on groups. We tried using the result as a first guess
-on three public pipe networks, then corrected it until the original
-equations held. On Hanoi, pairing pipes put the cost within
-$0.011\%$ of the optimum. One pipe still missed its head equation
-by $0.284$ metres with the recovered heads.
+\guidehead{Grouped starting points}
+We paired pipes in three public network models and used the solution
+of the approximate problem as a starting point for the original
+equations. On the Hanoi network, the starting flow satisfied
+conservation and its cost was within $0.011\%$ of the minimum.
+At the recovered pressures, the head loss on one pipe still differed
+from the predicted loss by $0.284$ metres.
 
-Including the correction, pairing was slower on all three networks.
-Combining all pipes in one group gave a modest, repeatable saving
-on one network. That first guess is just weighted least squares.
-The test measures grouping as a way to choose a starting point.
-It cannot tell us whether implementing the new barrier itself would
-speed up an interior-point solver.
+After correction, both pairing rules took longer than the fastest
+direct method on all three networks. Combining all pipes in one
+group gave a weighted least-squares problem. This starting point
+consistently saved time on one network, Fossolo.
 
-\guidehead{Two questions to keep separate}
-The theorems describe the best possible parameter on a whole ball.
-A pipe network restricts flows to a slice of that ball, and a solver
-may exploit that structure directly. The timings test one application
-of the grouping construction. Section~\ref{flow} reports the checks
-and explains where the time went.
+\guidehead{Scope of the comparison}
+The theorems bound the barrier parameter for a whole ball. In a pipe
+network, conservation restricts the flow to a slice of that ball.
+Section~\ref{flow} measures the cost of grouping and correction
+on this slice. The experiment uses a Newton solver for the flow
+equations and does not evaluate the implicit barrier from
+Section~\ref{upper} on the whole ball.
 
 \smallskip
 {\small\sffamily\guidelink{intro}{Main results}\quad
@@ -190,10 +189,10 @@ parameter on the $\ell_p$ unit ball grows linearly with dimension.
 This resolves a conjecture of Bubeck, Cohen, Lee and Li (STOC 2018)
 without assuming any symmetry of the barrier.
 
-How close must $p$ be to two for the parameter to stay bounded?
-The transition occurs at $|p-2|\asymp n^{-1/3}$. More precisely,
-write $\nu_*$ for the infimum over all standard self-concordant
-barriers and put $d=|1-2/p|$. Uniformly for $1\le p\le\infty$,
+As $p$ approaches two, the optimal parameter stays bounded precisely
+when $|p-2|=O(n^{-1/3})$. Write $\nu_*$ for the infimum over all
+standard self-concordant barriers and put $d=|1-2/p|$. Uniformly for
+$1\le p\le\infty$,
 \[
  \nu_*(B_p^n)-1=\Theta\!\left((n-1)^{2/3}d^2+(n-1)d^3\right).
 \]
@@ -204,15 +203,13 @@ $p\ne2$, we also determine how many standard cone factors are needed
 to achieve this accuracy.
 \end{abstract}
 \section{Introduction}\label{intro}
-On the first page we compared a circle and a nearby curve. To see
-how the dimension enters, start with the Euclidean ball
-$\sum_i x_i^2\le1$.
-On its interior the penalty $-\log(1-\norm x_2^2)$ has parameter one.
-Now replace each square by $|x_i|^p$ with $p=2+n^{-1/4}$. The new
-ball lies between concentric Euclidean balls whose radii have ratio
-$n^{(1-2/p)/2}=1+o(1)$. In every direction the two boundaries approach
-each other. Yet the best barrier parameter on the new ball grows as
-$n^{1/4}$.
+The Euclidean ball $\sum_i x_i^2\le1$ has a barrier of parameter
+one on its interior, namely $-\log(1-\norm x_2^2)$. Replacing each
+square by $|x_i|^p$ with $p=2+n^{-1/4}$ gives a ball between two
+concentric Euclidean balls whose radii have ratio
+$n^{(1-2/p)/2}=1+o(1)$. The two boundaries approach each other
+uniformly in direction, while the optimal barrier parameter on the
+new ball grows as $n^{1/4}$.
 
 In the classical short-step analysis of interior-point methods,
 the parameter $\nu$ contributes a factor of order $\sqrt{\nu}$ to
@@ -222,23 +219,23 @@ leaves the optimal parameter unchanged. Allowing a relative error
 of order $n^{-1/4}\log n$ in every linear objective brings it down
 to a constant. We compute the threshold in Section~\ref{discussion}.
 
-This issue arose in the study of $\ell_p$ regression. Bubeck, Cohen, Lee
-and Li~\cite{bcll} designed a homotopy algorithm that goes beyond the
-usual self-concordance analysis. They asked how far that analysis could
-go even on the unit ball. For $2<p<\infty$ they proved a lower bound of
-$n/(Cp\log n)^{p/(p-2)}$ under independent sign changes of the coordinates
-and conjectured the same result for arbitrary barriers. The assumption
-is substantial. Averaging a family of barriers preserves the domain,
-but the average of the $3/2$ powers of the directional curvatures can
-exceed the $3/2$ power of the average. The standard cubic inequality
-therefore does not follow by averaging.
+In their work on $\ell_p$ regression, Bubeck, Cohen, Lee and
+Li~\cite{bcll} used a homotopy algorithm to improve on the usual
+self-concordance analysis. For $2<p<\infty$ they proved a lower
+bound of $n/(Cp\log n)^{p/(p-2)}$ on the parameter for barriers
+on the unit ball under the assumption that each barrier is invariant
+under independent coordinate sign changes. They conjectured the same
+bound for arbitrary barriers. Averaging over signs preserves the
+domain, but does not directly establish the cubic inequality. The average
+of the $3/2$ powers of the directional curvatures can exceed the
+$3/2$ power of their average.
 
 We prove the conjecture by comparing two distributions of directions
 for a single arbitrary barrier. The comparison quantifies how the
 bound weakens under approximation, even with auxiliary variables.
-It does not imply a general iteration lower bound. For example,
-Vladu~\cite{vladu} uses adaptive steps and amortization to improve on
-the usual iteration scale for certain problems involving M-matrices.
+The parameter bound alone gives no lower bound on iteration counts.
+For some problems involving M-matrices, Vladu~\cite{vladu} improves
+on the usual iteration scale through adaptive steps and amortization.
 
 \subsection{Main results}
 Consider the simplest barrier $F(t)=-\log t$ on $t>0$.
@@ -299,18 +296,16 @@ In particular $\vstar(B_p^n)\asymp1+nd^3$.
 \node[anchor=west,text=ocean] at (10,122) {Quadratic term larger};
 \node[anchor=east,text=wine] at (320,30) {Cubic term larger};
 \end{tikzpicture}
-\caption{Reading Theorem~\ref{ball}. Both axes are logarithmic.
-The curves are the two terms in the estimate of the excess, not
-measurements of the optimal parameter. The terms tie at $x=1$, where
-$d=(n-1)^{-1/3}$.}\label{fig:cross}
+\caption{The two terms in the bound for $\nu_*(B_p^n)-1$ in
+Theorem~\ref{ball}, on logarithmic axes. The curves coincide at
+$x=1$, where $d=(n-1)^{-1/3}$.}\label{fig:cross}
 \end{figure}
 
-To read the bound, double the distance $d$ at a fixed dimension.
-If $x$ is small, the larger term in the estimate grows by a factor
-of four. If $x$ is large, the dominant term grows by a factor of eight.
-Near the crossing we need both. Section~\ref{sparse} explains the
-cubic term in the total parameter. Section~\ref{lower} explains
-why the smaller deviations from one require a finer argument.
+At a fixed dimension, doubling $d$ multiplies the quadratic term
+by four and the cubic term by eight. The cubic term dominates for
+$x>1$. Section~\ref{sparse} bounds the total parameter from below
+on this scale. For $x<1$, the quadratic term dominates, and
+Section~\ref{lower} bounds the excess over one.
 
 \lead{The sign-symmetry conjecture}
 For $2<p<\infty$, Section~\ref{coord} alone gives
@@ -333,9 +328,9 @@ Adding variables lets a modeler describe a set indirectly. For
 example, the disk can be written as the projection of the region
 $x_1^2<t$, $x_2^2<1-t$. Eliminating $t$ recovers exactly
 $x_1^2+x_2^2<1$. The higher-dimensional region is a \emph{lift}.
-We allow any finite number of added variables and ask how much
-that freedom can lower the parameter. We also allow an independent
-choice of accuracy, the factor $D$ in every linear objective.
+We allow any finite number of auxiliary variables. The factor $D$
+specifies the permitted overestimate of the optimum, uniformly over
+all linear objectives.
 For a bounded full-dimensional open convex $K\subset\R^n$ containing zero
 and $1\le D<\infty$, define
 \[
@@ -368,10 +363,9 @@ dimension, even if the lift has arbitrarily many auxiliary variables.
 For $p$ close to two the distortion exponent $2/d$ diverges. This makes
 uniform constants important even for very small errors.
 
-A different question arises when a solver accepts only certain kinds
-of constraints. How many such pieces must we put together? We count
-one for each cone in the following list, even if a single cone has
-many variables.
+For solvers that accept only a fixed family of cones, a second
+measure of size is the number of cone factors in a formulation.
+Each cone counts once, regardless of its dimension.
 
 \begin{theorem}[Number of cone factors]\label{count}
 Take an affine slice of a product of Lorentz cones of arbitrary dimension,
@@ -392,12 +386,10 @@ their dimensions. This measure is distinct from the number of variables,
 the encoding length and the size of an unrestricted semidefinite lift.
 
 \subsection{The cost of replacing the ball by an ellipsoid}\label{ellipsoid}
-The Euclidean ball gives a reference point for both bounds. We first
-show how to use Theorem~\ref{approx} at a fixed parameter budget.
-Even close to the Euclidean ball, simply replacing the body by the best
-ellipsoid can sacrifice substantially more accuracy than a general
-barrier of bounded parameter requires. To see this, fix a sufficiently
-large absolute budget $N$ and let
+Even when $p$ is close to two, a single ellipsoid can require
+substantially more distortion than a general approximation with
+bounded parameter. To compare the two, fix a sufficiently large
+absolute constant $N$ and let
 $D_N=\inf\{D\ge1:\A_D(B_p^n)\le N\}$. When $nd^3\to\infty$,
 Theorem~\ref{approx} gives
 \begin{equation}\label{DN}
@@ -501,26 +493,14 @@ lift gives a representation lower bound. The converse construction for
 fixed $p$ uses elementary grouping of coordinates.
 
 \subsection{Proof ideas}\label{ideas}
-\lead{How to follow the argument}
-One can read the lower bound at a fixed $p>2$ without any of the
-boundary calculations in Section~\ref{lower}. Start with the two
-random directions in Figure~\ref{fig:directions}. The harder question
-is what happens when a lower bound for the parameter itself drops
-below one. To see why subtracting one helps, start with the explicit
-paraboloid in Section~\ref{average}. Figure~\ref{fig:cancel} explains
-the sign that has to survive the calculation. For the construction,
-start with the grouping example in Section~\ref{end} and then return
-to Section~\ref{upper} to see how one barrier works for every group
-size. The pipe calculation in Section~\ref{flow} can be read separately.
-
-\lead{Compare increments, then replace coordinates}
+\lead{Increments and coordinate replacement}
 Fix $p>2$ and a body $B_p^n\subseteq C\subseteq DB_p^n$. For a
 barrier $F$ write $H(y)=\sup_{x\in C}(\ip yx-F(x))$.
-Approximating $h_C$ by a rescaled $H$ directly involves the barrier
-value, which can grow along the central path. Its derivative is easier
-to control. At scale $s$ the shortfall in the linear objective is at
-most $\nu/s$. Integrating from $t/2$ to $t$ pays only $\nu\log 2$,
-regardless of the size of $t$.
+A direct comparison between the support function $h_C$ and a rescaled
+$H$ involves the value of the barrier, which can grow along the central
+path. The derivative of $H$ gives a uniform estimate. At scale $s$,
+the shortfall in the linear objective is at most $\nu/s$. Integrating
+from $t/2$ to $t$ bounds the error by $\nu\log 2$ for every $t>0$.
 
 A dense direction has independent sign coordinates. A sparse direction
 has entries $0,\pm B$, with a nonzero occurring with probability $B^{-2}$.
@@ -535,17 +515,17 @@ probability in every coordinate at once. At each probability all the
 remainders can then be estimated using the same random vector and
 the single bound $\norm{\nabla H}_p\le D$.
 
-Here is the balance behind the exponent three. With a dimensionless
-scale $X$, the support gap contributes at least a constant times
-$nB^{-2}dX$. The two ranges of curvature cost at most a constant times
-$nB^{-2}(X^{3/2}+X^2/d)$. Taking $X$ a small constant times $d^2$
-leaves a signal of order $nB^{-2}d^3$. The choice of $B$ gives exactly
-the dependence on $D$ in Theorem~\ref{approx}. Polarity handles $p<2$.
+At dimensionless scale $X$, the support gap is at least
+$cnB^{-2}dX$. The two remainder estimates sum to at most
+$CnB^{-2}(X^{3/2}+X^2/d)$. Setting $X=c_0d^2$ for sufficiently
+small $c_0>0$ gives a lower bound of order $nB^{-2}d^3$.
+Substituting $B=2D^{1/d}$ gives the exponent of $D$ in
+Theorem~\ref{approx}. Polarity gives the bound for $p<2$.
 
-\lead{Subtract the normal cost}
+\lead{The contribution of the normal direction}
 When $nd^3$ is small, a lower bound of that order on $\nu$ is
-weaker than the elementary bound $\nu\ge1$. To see the difference
-$\eps=\nu-1$, magnify the ball at a coordinate pole. The lower boundary
+weaker than the elementary bound $\nu\ge1$. To estimate the excess
+$\eps=\nu-1$, we rescale the ball at a coordinate pole. The lower boundary
 tends to $b(y)=\sum_{i<n}|y_i|^p$. Minimizing the barrier plus $st$
 in the vertical coordinate $t$ gives a function $G_s(y)$.
 The increment $G_s-G_{s/2}$ differs from $(s/2)b(y)+\log 2$ by at
@@ -553,10 +533,10 @@ most $\eps\log 2+o(1)$ in absolute value as the magnification grows.
 Two product laws cancel the universal term $\log 2$. This already
 forces $\eps\gtrsim(n-1)d^3$.
 
-To recover the larger quadratic term near two we need to use the
-near-equality case of self-concordance. In a Hessian-orthogonal pair
-of normal and tangential directions, compare four perturbations of
-the normal by $\pm h$ and $\pm2h$ times the tangent. This eliminates
+The quadratic term near two comes from near equality in the
+self-concordance inequality. For a Hessian-orthogonal pair of normal
+and tangential directions, we perturb the normal by $\pm h$ and
+$\pm2h$ times the tangent. Comparing these four perturbations eliminates
 one unknown mixed derivative. The other is the derivative of tangential
 curvature in $\log s$. We keep its sign. A weighted difference of two
 scales annihilates the boundary contribution before we differentiate
@@ -574,7 +554,7 @@ With $S=(n-1)d^3$, a final comparison gives
 \]
 which forces $\eps\gtrsim S^{2/3}$.
 
-\lead{Smooth every block at the same scale}
+\lead{A common smoothing scale}
 A fixed smoothing radius would change the domain. Instead, we define
 a positive slack implicitly, using that same slack to set the radius
 within which each power becomes quadratic. As the slack vanishes the
@@ -582,11 +562,10 @@ original boundary is recovered. The nearly Euclidean third-derivative
 inequality has a fourth-order margin in the tangential component.
 Balancing the errors against this margin gives the quadratic excess.
 For approximation we first group roughly $D^{2/d}$ coordinates into
-each Euclidean block. The smoothing argument depends only on the number
-of blocks, which explains why the upper bound has the same distortion
-exponent as the lower bound in Theorem~\ref{approx}.
+each Euclidean block. The bound depends only on the number of blocks.
+This gives the same exponent of $D$ as the lower bound in
+Theorem~\ref{approx}.
 
-\lead{A guide to the proofs}
 The conjecture follows from Sections~\ref{calc} and~\ref{coord}.
 Section~\ref{cubic} gives a separate proof of the cubic lower bound
 on the exact excess for finite $p$. Only the improvement from $S$
@@ -595,11 +574,10 @@ and~\ref{quadratic}. The construction in Section~\ref{upper}
 and the cone count in Section~\ref{end} are independent of that step.
 
 \section{Basic calculus and bounded images}\label{calc}
-If a model contains extra variables, a natural way to remove them is
-to choose the cheapest values of those variables for each original
-point. This works on a bounded set. On an unbounded set the penalty
-can decrease forever along a hidden direction. We show how to work
-on bounded pieces instead.
+For a bounded lift, one can eliminate auxiliary variables by
+minimizing the barrier over them at each point in the image. On an
+unbounded lift, the barrier may decrease indefinitely along a fiber.
+We approximate the image by projections of bounded subsets.
 
 Definition 3 of~\cite{bcll} allows a positive semidefinite Hessian.
 Testing both signs of a direction gives~\eqref{sc}. On a bounded
@@ -682,12 +660,10 @@ Appendix~\ref{smooth}, together with the construction that gets around this obst
 
 
 \section{A lower bound stable under approximation}\label{sparse}
-Imagine maximizing a linear function in direction $y$. The support
-function $h_C(y)$ gives its supremum. Subtracting the barrier
-before maximizing gives a smooth function $H(y)$. How well does it
-track the true optimum? Doubling the weight on the objective and
-measuring the change in $H$ lets us bound the error independently
-of the size of $y$.
+The support function $h_C(y)$ is the supremum of the linear objective
+$\ip yx$ over $C$. Subtracting a barrier from the objective gives a
+smooth optimal value $H(y)$. When the coefficient of the objective doubles, the increments
+of $h_C$ and $H$ differ by at most $\nu\log 2$ at every scale.
 
 Let $C$ be bounded, open and convex with $B_p^n\subseteq C\subseteq DB_p^n$,
 and let $F$ have parameter $\nu$ on $C$. Write $h_C$ for the support
@@ -704,20 +680,20 @@ $0\le h_C(z)-\ip{z}{\nabla H(sz)}\le\nu/s$. Integration gives
 \begin{equation}\label{inc}
  0\le (t/2)h_C(z)-H(tz)+H(tz/2)\le\nu\log2 .
 \end{equation}
-This is the first place where the parameter has a concrete job. The
-extra objective value from doubling the scale is $(t/2)h_C(z)$.
-The change in $H$ misses it by at most $\nu\log 2$ because
-$\int_{t/2}^{t}(\nu/s)\dd s=\nu\log2$. We will make two choices of
-the random direction $z$ disagree by more than a small $\nu$ allows.
+Doubling the scale increases the unpenalized optimum by
+$(t/2)h_C(z)$. The error in the increment of $H$ is bounded by
+$\int_{t/2}^{t}(\nu/s)\dd s=\nu\log2$, independently of $t$ and $z$.
+We apply this estimate to two distributions of $z$ with different
+expected support values.
 
 \subsection{Coordinate replacements for \texorpdfstring{$2<p\le\infty$}{p above two}}\label{coord}
-For the exact ball take $D=1$. In one test each weight is an
-independent random sign. In the other, three quarters of the weights are zero on average
-and the rest have magnitude two. Each weight has mean zero and mean
-square one in both tests. This makes them indistinguishable to any
-quadratic polynomial in expectation. The support function can still
-separate them. To keep this separation when $D>1$, we make
-the second test sparser.
+On the exact ball ($D=1$), the first distribution assigns an
+independent random sign to each coordinate. Under the second,
+each coordinate is zero with probability $3/4$ and otherwise has
+magnitude two with a random sign. Both have mean zero and identity
+covariance, so every quadratic polynomial has the same expectation
+under both distributions. The support function separates them.
+For $D>1$, we increase the fraction of zeros to retain this gap.
 
 Let $B=2D^{1/d}$. A dense coordinate has law $a$, uniform on $\{-1,1\}$.
 A sparse coordinate has law $b$, zero except with probability $B^{-2}$,
@@ -760,12 +736,11 @@ using concavity of $1-2^{-d}$ on $[0,1]$.
 \foreach \x/\val in {0/0,76/4,152/8}{\node[below] at (\x,4) {$\val$};}
 \end{scope}
 \end{tikzpicture}
-\caption{Two tests on the $\ell_4$ ball. Left, the two inner spikes
-form the dense law. The spike at zero and the two outer spikes form
-the sparse law. Each law has mean zero and second moment one.
-Right, the largest linear value averaged over directions separates
-them. The separation survives even though every quadratic has the
-same expectation.}\label{fig:directions}
+\caption{Two distributions of directions on the $\ell_4$ ball.
+The inner spikes on the left give the dense coordinate law.
+The spike at zero and the two outer spikes give the sparse law.
+Both have mean zero and second moment one. The bars on the right
+show the expected support values in dimension 16.}\label{fig:directions}
 \end{figure}
 
 \lead{A numerical example}
@@ -774,14 +749,13 @@ the $\ell_{4/3}$ norm of the direction. Its value is $16^{3/4}=8$
 for every dense draw. If $K$ counts nonzero coordinates in the sparse
 draw, its value is $2K^{3/4}$. Averaging with the binomial probabilities
 for $K\sim{\rm Bin}(16,1/4)$ gives $5.544565$ to six decimal places.
-Even the simpler bound $2(\E K)^{3/4}=4\sqrt2$ leaves a sizeable gap.
+Jensen's inequality alone gives the upper bound
+$2(\E K)^{3/4}=4\sqrt2<8$.
 
-For either law, $\E(a+bZ+cZ^2)=a+c$. This is the reason for choosing
-these probabilities. When we replace one coordinate in a smooth
-function, its quadratic Taylor polynomial contributes exactly zero
-to the difference of expectations. We have to pay only for the
-remainder. The next calculation bounds the cost of changing one coordinate.
-We then add up these costs with a single bound on the gradient.
+For either law, $\E(a+bZ+cZ^2)=a+c$. When one coordinate changes
+law, the quadratic Taylor polynomial therefore contributes zero to
+the difference in expectations. We estimate each remainder separately
+and sum them using a single bound on the gradient.
 
 \lead{One coordinate}
 For $0<u<1$ write $\mu_u=(1-u)a+ub$. Freeze all coordinates except $i$
@@ -814,15 +788,15 @@ $\max\{\tfrac12(1+1/\sqrt2)^3,(1+1/\sqrt2)^2\}<3$, we obtain
  L_i^2,&L_i>1.
  \end{cases}
 \end{equation}
-The second line avoids a third moment of the gradient. This matters
-when $p$ is close to two.
+The second line avoids a third moment of the gradient when $p$ is
+close to two.
 
 \lead{One common product law}
 Define $P_t(u)=\E_{\mu_u^{\otimes n}}H(tZ)$.
 Differentiating the product of the $n$ probability masses gives
 $P_t'(u)=\sum_i\E_{-i}\Delta_i$, where $\E_{-i}$ averages all
-coordinates other than $i$ under $\mu_u$. The endpoint probabilities
-are crucial. Each of $\pm B$ has mass $u/(2B^2)$, so
+coordinates other than $i$ under $\mu_u$. Each of $\pm B$ has mass
+$u/(2B^2)$, so
 \[
  \sum_{\pm}|\phi'(\pm1)|^p
  \le \frac{2B^2}{u}(Bt)^p\,\E_{Z_i\sim\mu_u}|\partial_i H(tZ)|^p
@@ -923,24 +897,23 @@ Theorem~\ref{approx}.
 
 
 \section{The excess on the exact ball}\label{lower}
-Every barrier has parameter at least one. A bound of $0.01$ on the
-total parameter would therefore tell us nothing. The same bound on
-the \emph{excess} over one would be informative. To separate the two,
-we return to the thin region near the tip of the ball in the opening
-picture. We enlarge that region and subtract the contribution already
-present for the Euclidean ball.
+Every barrier has parameter at least one. When $nd^3$ is small,
+a lower bound of order $nd^3$ on the parameter gives no information.
+A bound of the same order on the excess over one still distinguishes
+the ball from its Euclidean counterpart. We rescale a neighborhood
+of a coordinate pole and subtract the contribution already present
+for the Euclidean ball.
 
 Assume $n\ge2$, $1\le p<\infty$, $p\ne2$, and let $F$ have an admissible
 parameter $1+\eps$, $\eps>0$. A barrier of parameter one may be tested
 at every such $\eps$. Put $m=n-1$ and $S=md^3$.
 
 \subsection{A common increment on vertical chords}
-Look near $(0,\ldots,0,1)$. If the last coordinate retreats by a
-distance of order $1/R$, the other coordinates can move distances
-of order $R^{-1/p}$. Enlarging each direction at its own rate keeps
-both effects visible. We choose the extra factor $p$ so that the
-limiting boundary has coefficient one.
-For $R>0$ use affine coordinates
+Near $(0,\ldots,0,1)$, a decrease of order $1/R$ in the last
+coordinate allows the other coordinates to vary by order $R^{-1/p}$.
+Rescaling each direction separately keeps both variations of constant
+order. A factor of $p$ normalizes the coefficient of the limiting
+boundary. For $R>0$ use affine coordinates
 \[
  x_n=1-t/(pR),\qquad x_i=R^{-1/p}y_i\quad(1\le i\le m),
  \qquad b(y)=\sum_{i=1}^m |y_i|^p .
@@ -1050,19 +1023,17 @@ $|g_i|\mathbf1_{\{i\in I\}}$. Thus
 \[
  |P_s'(u)|\lesssim s^{3/2}S+\eps+o(1).
 \]
-Compare $P_s-P_{s/2}$ at $u=1/4,3/4$ using~\eqref{diff}. The signal
-from $b$ is at least $csS$, since it is a sum of one-coordinate
-expectations. The remainder is paid once for the whole product.
+Compare $P_s-P_{s/2}$ at $u=1/4,3/4$ using~\eqref{diff}. The
+contribution from $b$ is at least $csS$, since it is a sum of
+one-coordinate expectations. The remainder enters once for the entire product.
 After $R\to\infty$, $csS\lesssim s^{3/2}S+\eps$. Fixing $s$ sufficiently
 small proves $\eps\gtrsim S$.
 
 \subsection{Averaging the tangential cubic near parameter one}\label{average}
-The preceding argument detects a departure from a quadratic boundary.
-Here we need to show that a barrier whose parameter is close to one
-cannot bend freely in directions along the boundary. There are three
-quantities to watch. $A$ measures curvature in the normal direction,
-$Q_s$ measures curvature along the boundary after minimization, and
-$T_s$ measures how quickly that tangential curvature changes.
+For a barrier with parameter close to one, we estimate the variation
+of curvature along the boundary. The quantity $A$ measures normal
+curvature, $Q_s$ is the tangential curvature after minimization,
+and $T_s$ is the tangential derivative of $Q_s$.
 
 For comparison, take the Euclidean model $t>\norm y_2^2$ with
 $F(y,t)=-\log(t-\norm y_2^2)$. The minimum occurs at
@@ -1072,9 +1043,9 @@ coordinate we have $A=1$, $Q_s=2s$ and $T_s=0$. In particular
 $Q_s-\dot Q_s$ vanishes even though the curvature itself grows with $s$.
 
 For a general barrier the pointwise inequality $|T_s|\le2Q_s^{3/2}$
-cannot detect this cancellation. We will use the signed difference
-$Q_s-\dot Q_s$ to gain a factor $\eps^{1/4}$ after averaging over
-scales. The absolute value of $T_s$ stays \emph{inside} the integral.
+cannot detect this cancellation. Averaging the signed difference
+$Q_s-\dot Q_s$ over scales gives a factor of $\eps^{1/4}$.
+The absolute value of $T_s$ remains inside the integral.
 
 Fix one horizontal coordinate $z=y_i$ and hold the others fixed.
 Use $Q_s,T_s$ from~\eqref{third} in this coordinate. Define the radius
@@ -1151,7 +1122,7 @@ Taylor's formula therefore gives, for $h>0$,
 \]
 Using both directions makes the full right side nonnegative.
 The coefficient of $h^2$ can have either sign. Taking its absolute
-value now would lose the cancellation we need after integration.
+value before integration would prevent cancellation.
 Eliminating $D^3F[e,e,w]$ gives
 \begin{equation}\label{odd}
  \begin{aligned}
@@ -1169,8 +1140,8 @@ over $\R$ unless limits are displayed. Set $g=\psi+\psi'$ and
  J_s=\int\psi(Q_\sigma-\dot Q_\sigma)\dd u
      =\int gQ_\sigma\dd u .
 \]
-The second equality uses integration by parts and will allow us to
-work with $Q$ alone. Write $A_\sigma$ for $A$ at scale $\sigma$.
+Integration by parts removes $\dot Q_\sigma$ in the second equality.
+Write $A_\sigma$ for $A$ at scale $\sigma$.
 A second integration by parts and~\eqref{A} give
 \[
  0\le\int\psi U_\sigma\dd u
@@ -1179,12 +1150,12 @@ A second integration by parts and~\eqref{A} give
  \le C\eps+o(1).
 \]
 
-\lead{Which term should cancel?}
-If $Q_\sigma$ grows exactly in proportion to $\sigma$, then
-$Q_\sigma-\dot Q_\sigma=0$. More generally this difference equals
-$-e^u\,\frac{d}{du}(e^{-u}Q_{se^u})$. It measures a change in the
-ratio of curvature to scale. Integrating it with its sign intact is
-what will allow a term proportional to $\sigma$ to drop out.
+\lead{Cancellation of the term linear in scale}
+If $Q_\sigma$ is proportional to $\sigma$, then
+$Q_\sigma-\dot Q_\sigma=0$. In general the difference is
+$-e^u\,\frac{d}{du}(e^{-u}Q_{se^u})$. This derivative measures the
+change in curvature relative to scale. Its signed integral cancels
+the contribution of any term proportional to $\sigma$.
 
 \begin{figure}[htbp]
 \centering
@@ -1228,7 +1199,7 @@ The absolute value on the tangential third derivative stays in place.}
 \label{fig:cancel}
 \end{figure}
 
-To see an admissible weight in Figure~\ref{fig:cancel}, put
+Figure~\ref{fig:cancel} uses the following weight. Set
 $v=(2x-1)/3$ and $B(x)=3\exp(1-1/(1-v^2))$ for $|v|<1$, zero
 elsewhere. Then $\psi(u)=e^{-u}B(u/L)$ is smooth with the required
 support and is at least $(3/2)e^{-1/8}>1$ on $[0,L]$. The area on
@@ -1278,8 +1249,8 @@ Also $\int\psi Q_\sigma^2/\sqrt{A_\sigma}\dd u\le(C+o(1))/r^4$ by
 on $[0,L]$. Taking the compact-set bounds proves~\eqref{Mbound}.
 
 \lead{Bounding the signed average by a difference}
-The order of the operations in $\Ns j$ matters. We may halve the scale
-on a fixed compact set, but we do not send it to zero with $R$.
+In the definition of $\Ns j$ we halve the scale on a fixed compact
+set. The scale remains independent of $R$.
 Define $(\mathcal D J)_s=J_{s/2}$. Since $r(s/2,z)\ge 2^{1/3}r(s,z)$
 and $(s,z)\mapsto(s/2,z)$ maps compact sets to compact sets,
 \begin{equation}\label{contract}
@@ -1297,7 +1268,7 @@ By~\eqref{diff}, the coefficient of $b_R$ in this expression is
 $(s/2)\int g(u)e^u\dd u=0$, since $g(u)e^u=(\psi(u)e^u)'$.
 The coefficient in the boundary term is the signed integral in
 Figure~\ref{fig:cancel}, multiplied by $s/2$. The
-cancellation holds at each finite $R$ on the domain in question.
+cancellation holds at each finite $R$ on this domain.
 It leaves the value bound
 \[
  \left|V_s(z)-L\textstyle\int\psi\dd u\right|
@@ -1380,8 +1351,8 @@ $K=\{c\}\times[-2\lambda,2\lambda]$, where $r\asymp1$. We get
 For fixed $n$ there are only finitely many choices of the other
 coordinates in successive replacements, so the bound survives averaging.
 Summing over the $m$ replacements controls the integrated difference
-of the envelopes. In contrast, apply~\eqref{diff} just once to the two
-\emph{complete} product laws. Using $-o(1)\le E_s\le L\eps$ gives
+of the envelopes. We apply~\eqref{diff} once to the two complete
+product laws. Using $-o(1)\le E_s\le L\eps$ gives
 \[
  \tfrac12\mathcal P b_R
  \le \int_1^2\big|\mathcal P(G_s-G_{s/2})\big|\frac{\dd s}s
@@ -1404,11 +1375,10 @@ For $n=1$ or $p=2$ the baseline one suffices.
 
 
 \section{A barrier for Euclidean blocks}\label{upper}
-We now need an actual barrier that achieves the predicted order.
-Group the coordinates and measure each group by its Euclidean length.
-The key is to pay for the number of groups, regardless of how many
-coordinates each group contains. Section~\ref{end} will use this
-freedom to trade accuracy for a smaller parameter.
+We construct a barrier whose parameter bound depends on the number
+of Euclidean blocks, independently of their dimensions.
+Section~\ref{end} uses this bound to choose a block size for a
+prescribed distortion.
 
 Let $u=(u_1,\dots,u_k)$ have Euclidean vector blocks of arbitrary
 positive dimensions. Write
@@ -1422,11 +1392,10 @@ It is invariant under within-block orthogonal maps and permutations
 of equal-sized blocks. The dimension in~\eqref{block} counts blocks.
 
 \subsection{One smoothing scale near two}
-Small coordinates are the delicate ones. Rounding off $r^p$ near zero
-with a fixed cutoff would move the boundary we are trying to preserve.
-Instead, the cutoff in the original coordinates will shrink as a point
-approaches that boundary. We first construct the rounded function at
-unit scale, then choose its scale from the remaining slack.
+Smoothing $r^p$ near zero with a fixed cutoff would move the boundary
+of the ball. We let the cutoff shrink as the point approaches the
+boundary. We first define the smoothed function at unit scale and
+then set its scale using the remaining slack.
 
 Let $0<\eta=|p-2|\le\eta_0$, with $\eta_0$ an absolute small constant.
 Fix a smooth cutoff $\chi$ on $[0,\infty)$, zero on $[0,1]$ and one
@@ -1517,10 +1486,9 @@ The available slack is
 \[
  2-|3\sigma-\sigma^3|=(1-|\sigma|)^2(2+|\sigma|)\ge v^4/2 .
 \]
-Let $a=|\sigma|$ for a moment.
-Since $1-a^2=v^2$, the slack is exactly $v^4(2+a)/(1+a)^2$.
-The coefficient lies between $3/4$ and $2$. This leaves very little
-room near $v=0$, as Figure~\ref{fig:margin} shows.
+For $a=|\sigma|$, the identity $1-a^2=v^2$ gives a slack of
+$v^4(2+a)/(1+a)^2$. The coefficient of $v^4$ lies between $3/4$
+and $2$ throughout the interval, as illustrated in Figure~\ref{fig:margin}.
 
 \begin{figure}[htbp]
 \centering
@@ -1560,13 +1528,13 @@ room near $v=0$, as Figure~\ref{fig:margin} shows.
 \fill[ocean] (272,23.296) circle (2pt);
 \draw[muted] (272,23.296)--(223,38) node[left] {$0.416$ at $v=0.8$};
 \end{tikzpicture}
-\caption{How much error can the cubic inequality absorb? As the
-tangential component $v$ shrinks, the margin shrinks like its fourth
-power. The dashed curve is the part we actually use.}\label{fig:margin}
+\caption{The slack in the cubic inequality is of order $v^4$ as the
+tangential component $v$ tends to zero. The dashed curve shows the
+lower bound $v^4/2$ used in the proof.}\label{fig:margin}
 \end{figure}
 
-The substitution $v=\sqrt\tau\,w$ now explains the exponent two.
-The three mixed errors become $\tau^2$ times $w,w^2,w^3$.
+Under the substitution $v=\sqrt\tau\,w$, the three mixed errors
+become $\tau^2$ times $w,w^2,w^3$.
 The quartic margin supplies $\tau^2 w^4/2$, enough to dominate
 all three for large $w$. For bounded $w$ the errors already have
 the desired order.
@@ -1652,10 +1620,9 @@ all exponents. When $n\ge2$, use $k=n$ scalar blocks and $n\le2(n-1)$
 in~\eqref{block} to finish the proof of Theorem~\ref{ball}.
 
 \section{Matching approximation and representation bounds}\label{end}
-Larger groups reduce the number of blocks, but they can change
-the budget by more. A group of $h$ coordinates costs at most a factor
-$h^{d/2}$ in accuracy. We therefore choose the largest group size
-allowed by $D$.
+Grouping at most $h$ coordinates per block introduces distortion at
+most $h^{d/2}$. We choose the largest $h\le n$ allowed by $D$ to
+minimize the number of blocks in~\eqref{block}.
 
 \begin{figure}[htbp]
 \centering
@@ -1673,21 +1640,20 @@ allowed by $D$.
 }
 \draw[muted!60] (28,14)--(331,14);
 \draw[wine,->] (179.5,14)--(179.5,0);
-\node[text=wine,below] at (179.5,0) {Combine the four lengths with exponent $p$};
+\node[text=wine,below] at (179.5,0) {The $\ell_p$ norm of the four lengths};
 \end{tikzpicture}
-\caption{Twelve coordinates, four groups. Each triple becomes one
-Euclidean length. For $p=4$, the resulting norm lies between the
-original norm and $3^{1/4}$ times that norm. This changes the
-function we evaluate. The original twelve coordinates still have to
-satisfy any other constraints.}\label{fig:block}
+\caption{Four groups of three coordinates. Each triple contributes its
+Euclidean length to the block norm. For $p=4$, the block norm lies
+between the original norm and $3^{1/4}$ times that norm. All twelve
+variables remain in the other constraints.}\label{fig:block}
 \end{figure}
 
 For example, take $p=4$ and a triple $(1,1,1)$. Its Euclidean
 length is $\sqrt3$ and its fourth norm is $3^{1/4}$. The ratio
 $3^{1/4}$ is as large as it can be. A triple $(1,0,0)$ has ratio one.
-This range of ratios is the price of grouping. The gain is that
-the estimate in~\eqref{block} counts four groups in
-Figure~\ref{fig:block}, down from twelve singletons.
+These triples attain both endpoints of the distortion interval.
+The grouping in Figure~\ref{fig:block} reduces $k$ in~\eqref{block}
+from twelve to four.
 
 Suppose $d>0$. Partition the coordinates into $k=\lceil n/h\rceil$
 blocks of size at most $h=\min(n,\lfloor D^{2/d}\rfloor)$. If $p>2$,
@@ -1721,8 +1687,8 @@ by openness. For the other, extend the segment from a strict image point
 slightly beyond the desired relative interior point inside the image
 and take a strict convex combination of the two preimages.
 
-For completeness one can always reduce to this case for our factors.
-This is the minimal-face reduction for lifts~\cite{gpt,sau} in a simple form.
+The minimal-face reduction for lifts~\cite{gpt,sau} gives strict
+feasibility for the factors used here.
 Take a point $w$ in the relative interior of the feasible slice of the
 closed product. For every feasible $y$ the segment from $y$ to $w$
 can be extended slightly beyond $w$ in that slice. In each factor where
@@ -1737,28 +1703,23 @@ identical base coordinates distinct last coordinates do so as well.
 This section meets every nonzero ray. A half-line has no nonzero
 boundary point.
 
-Set the forced zeros by affine equations, replace each forced ray by
-a half-line, and retain the remaining factors. The feasible image is
-unchanged, the number of factors has not increased, and $w$ is now
-strictly feasible. If the image of the closed formulation lies between the two closed balls,
-its interior lies between the open balls even if the image itself is
-not closed. This proves the lower bound. The explicit upper constructions
-work with weak inequalities for the closed balls by choosing exact
-block lengths and powers. This completes Theorem~\ref{count}.
+Fix the zero factors by affine equations and replace forced rays
+by half-lines. This preserves the image, adds no factors and makes
+$w$ strictly feasible. An image between the closed balls has interior
+between the open balls, even if the image is not closed. This gives
+the lower bound. For the upper bound in Theorem~\ref{count}, use
+weak inequalities with exact block lengths and powers.
 
-\clearpage
 \section{Choosing an accuracy target}\label{discussion}
-There is a difference between keeping the parameter bounded and
-making it exactly one. For the first task it can be enough to
-group some coordinates. For comparison, Section~\ref{ellipsoid}
-computes the best possible accuracy of a single ellipsoid, on which
-the optimal parameter equals one.
+Grouping coordinates can keep the parameter bounded even when
+approximating the ball by a single ellipsoid would exceed the
+allowed error. An ellipsoid has optimal parameter one.
+Section~\ref{ellipsoid} gives the least distortion it requires.
 
 \lead{A threshold for the allowed error}
-Return to $p=2+n^{-1/4}$ from the introduction. Let the allowed
-relative overestimate be $a n^{-1/4}\log n$, where $a\ge0$ is fixed.
-This tolerance tends to zero. With $D=1+a n^{-1/4}\log n$,
-Theorem~\ref{approx} gives
+For $p=2+n^{-1/4}$, take a relative overestimate of
+$a n^{-1/4}\log n$ with $a\ge0$ fixed. This tolerance tends to zero.
+Substituting $D=1+a n^{-1/4}\log n$ into Theorem~\ref{approx} gives
 \[
  \log(D^{2/d})=4a\log n+o(1),\qquad
  \A_D(B_p^n)\asymp1+n^{1/4-4a}.
@@ -1794,35 +1755,36 @@ optimal parameter. It reaches zero at $a=1/16$. The horizontal segment
 means that the parameter stays bounded. It does not assert that the
 parameter equals one.
 
-\lead{Scope of the guarantee}
-We require one formulation to work
-for all linear objectives. For one fixed objective $z$, its supremum is simply the dual
-norm $\norm z_{p'}$, with $1/p+1/p'=1$. Nor can the lower bound hold for every
-affine section in a regression problem. A line through the origin
-cuts out a bounded interval, which has parameter one. Even when the
-parameter is small, evaluating a barrier may be difficult. The projection
-argument in Appendix~\ref{smooth} gives no efficient evaluation procedure.
+\lead{Scope of the bound}
+A single formulation must work for all linear objectives. For a
+fixed objective $z$, the supremum is the dual norm $\norm z_{p'}$,
+where $1/p+1/p'=1$. The lower bound need not hold on an affine
+section of the ball. For example, a line through the origin cuts
+out a bounded interval, which has parameter one. A small parameter
+also gives no bound on evaluation time. The projection argument in
+Appendix~\ref{smooth} provides no efficient evaluation procedure.
 
-\lead{Open questions}
+\lead{Unresolved cases}
 At $p=2+a n^{-1/3}$ with fixed $a\ne0$, the parameter stays bounded
-away from one and infinity. Does it converge? It is also open whether
-requiring invariance under signed permutations changes the exact infimum.
+away from one and infinity. Its convergence remains open, as does
+the effect of requiring invariance under signed permutations on
+the exact infimum.
 
-For cone formulations, the remaining issue is uniformity as $p\to2$.
-Our lower bound assigns each cone a constant parameter budget, whereas
+For cone formulations, the constants in the factor count depend on
+$p$. The lower bound assigns each cone a constant parameter, whereas
 the analytic construction in Section~\ref{upper} shares one smoothing
-scale across blocks. A uniform factor count would tell us how much
-it costs to realize a small parameter using standard cones.
+scale across blocks. The optimal dependence of the factor count on
+$p$ as $p\to2$ remains unknown.
 
 \clearpage
-\section{A test on water distribution networks}\label{flow}
+\section{Flow in water distribution networks}\label{flow}
 
 A designer evaluating a proposed set of pipe diameters needs the
 flow in each pipe and the pressure at each junction. The same calculation
 can be repeated for many proposed designs~\cite[Section~4.3]{water}.
-We ask a narrow computational question. Is it faster to solve a
-grouped approximation first and use it to initialize a solve of the
-original equations?
+We compared direct solutions of the hydraulic equations with solutions
+initialized by grouping pipes. The timings include the work needed
+to compute and correct each starting point.
 
 \subsection{From a pipe law to a convex objective}
 Fix the demands at the junctions and the head at one source. Consider
@@ -1860,7 +1822,7 @@ $\widehat q$ and the true minimizer $q^*$ satisfy
 Already for pairs the factor is $2^{0.426}\approx1.34$. More importantly,
 an objective bound alone need not control the head equations.
 
-\lead{A small objective error can hide an inconsistent flow}
+\lead{Objective error and head loss in parallel pipes}
 Consider the two parallel pipes on the second page with resistances
 $1$ and $R$, carrying total flow one. Equal head drops require
 $q_2/q_1=R^{-1/(p-1)}$. Putting both pipes in one group instead minimizes
@@ -1871,7 +1833,7 @@ two objective values both tend to $1/p$, since $R q_2^p$ tends to zero
 for either split. Conservation and a nearly optimal cost can therefore
 coexist with a head mismatch approaching one.
 
-\subsection{What we timed}
+\subsection{Network models and solution methods}
 We used the published pipe diameters and demands in three public
 EPANET input files~\cite{inputs}. Fossolo models a district of Bologna
 \cite{fossolo}. These are static benchmark models, not field measurements.
@@ -1919,7 +1881,7 @@ Shuffled pairs         & 0.957 & 0.501 & 0.400\\
 \end{tabular}
 \end{table}
 
-\lead{Timing boundary}
+\lead{Timing protocol}
 We used Python 3.14, NumPy 2.5.2 and an Intel Core Ultra 9 275HX,
 requesting one numerical library thread. Timing runs from parsing
 input bytes already in memory through matrix construction, initialization,
@@ -1930,13 +1892,13 @@ shuffled method order with ten fresh calls per method per batch.
 Table~\ref{tab:water} gives the median of the three process medians.
 Repeated calls measure timing variation on the same three problems.
 
-\subsection{Where the time went}
-Neither pairing rule beat the fastest direct control by the process median
-on any network. On Fossolo, a resistance start needed nine original
-Newton steps. Pairing in file order cut that to six but needed six
-grouped steps first. The number of free flow variables was still 22.
-Replacing the norm changed the cost function without shrinking the
-linear systems. Figure~\ref{fig:steps} separates the two kinds of work.
+\subsection{Newton steps and elapsed time}
+On all three networks, both pairing rules had higher median runtimes
+than the fastest direct method (Table~\ref{tab:water}). On Fossolo,
+the resistance-weighted start required nine Newton steps. Pairing
+in file order reduced the correction to six steps, but the approximate
+solve took six more (Figure~\ref{fig:steps}). Both problems had 22
+free flow variables, so the Newton systems were the same size.
 
 \begin{figure}[htbp]
 \centering
@@ -1967,17 +1929,17 @@ only. Table~\ref{tab:water} includes all setup and correction costs.}
 \label{fig:steps}
 \end{figure}
 
-The single group saved one original Newton step on Fossolo. Against
-the fastest control in each process, the median paired ratios of
-control time to single-group time were $1.079$, $1.062$ and $1.083$.
-It won 63 of 93 paired batches there. On Hanoi it won 50 of 93,
-with ratios $1.016$, $0.971$ and $1.090$. On New York it won 32 of
-93, with ratios $0.921$, $0.936$ and $0.951$. A modest benefit from
-a particular quadratic starting point on one small network is
-insufficient evidence of an algorithmic speedup from the barrier theorem.
+The single-group start saved one Newton step on Fossolo and was
+faster in 63 of 93 paired batches. In each process we divided the
+time of the fastest control by that of the single-group method
+for each batch. The three median ratios on Fossolo were $1.079$,
+$1.062$ and $1.083$. On Hanoi the single-group start was faster in
+50 of 93 batches, with median ratios $1.016$, $0.971$ and $1.090$.
+On New York it was faster in 32 of 93 batches, with median ratios
+$0.921$, $0.936$ and $0.951$.
 
 \newpage
-\lead{Checking the answer}
+\lead{Residuals on the original networks}
 We recomputed net inflows, signed pipe drops and the dual objective
 $b^\top\lambda-\sum_e |(B^\top\lambda)_e|^{p'}/(p'r_e^{p'-1})$,
 where $p'=p/(p-1)$. The tolerances were $10^{-9}$ m$^3$/s for maximum
@@ -1990,34 +1952,35 @@ respectively. We checked one saved solution for each method, network
 and process, 54 in all. We also compared the last output of each
 timed batch to its saved solution.
 
-None of the nine grouped starts passed before correction. For the
-file-order pairs on Hanoi, the original potential was just $0.0107\%$
-above optimum, yet the largest pipe residual was $0.284$ m after
-least-squares head recovery. Fewer groups give a smaller parameter
-bound for the whole ball. They do not make this hydraulic error small.
+All nine grouped starting points failed at least one check before
+correction. On Hanoi, file-order pairing gave a potential $0.0107\%$
+above the minimum. After least-squares head recovery, the largest
+pipe residual was $0.284$ m. The bound on the objective leaves this
+residual uncontrolled.
 
-\lead{Practical implication}
-For these three instances there is little reason to solve a paired
-problem first. The quadratic start is cheap enough to test against
-an existing initializer. The pipe law fixes $p=2.852$. Our proof
-does not put this exponent in the small neighborhood of two required
-by the implicit barrier. A direct test of that barrier would need a
-problem in its proven range and an interior-point solver that counts
-the cost of finding the slack and solving the Newton systems.
+\lead{Scope of the timing results}
+Only Fossolo showed a consistent saving across processes. Its
+single-group start requires a weighted least-squares solve, which
+can be used independently of the barrier theorem. The pipe law
+fixes $p=2.852$. Our proof gives no guarantee that this exponent
+lies in the range of the implicit barrier near two. Evaluating that
+construction would require a problem in its proven range and timings
+for both the slack calculation and the Newton systems.
 
-The \href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/hydraulics.py}{reproduction script}
-and \href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/timings.csv}{batch timings}
-include the input hashes, method definitions and per-process results.
+The \href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/hydraulics.py}{script}
+specifies the input hashes and methods. The
+\href{https://github.com/XinbaoQiao/lp-ball-barriers/blob/main/timings.csv}{timing data}
+give the results for each batch in each process.
 
 \clearpage
 \appendix
 \section{Projection of the infimal parameter}\label{smooth}
-Imagine fixing the original variables and minimizing the barrier
-over all auxiliary variables. The minimum may fail to exist. We give
-an example at the end of this appendix. Lemma~\ref{slices} replaces
-the unbounded lift by bounded pieces, enough to prove the order bounds.
-Here we show that passing to the whole image costs nothing in the
-infimum. The difficulty is to retain three continuous derivatives.
+For a fixed value of the original variables, the barrier may have
+no minimum over the auxiliary variables. An example appears below.
+Lemma~\ref{slices} uses bounded parts of the lift to prove the order
+bounds. For the full image, we show that projection cannot increase
+the infimum of admissible parameters. The proof restores three
+continuous derivatives after passing to a limit.
 
 \begin{proposition}\label{proj}
 Let $Q$ be a nonempty relatively open convex set and $\pi$ affine.
@@ -2201,14 +2164,12 @@ In this direction~\eqref{ident} gives
 This tests the single construction before scaling. The lower bound for
 all barriers is the separate argument in Section~\ref{lower}.
 
-\section*{Use of AI}
-OpenAI Codex contributed to the formulation of the bounds, the design
-and derivation of the proofs, searches for counterexamples, the
-literature review, the numerical diagnostic and the writing of all
-sections. Separate sessions
-examined the arguments in Sections~\ref{coord} and~\ref{average} and
-Appendix~\ref{smooth}, and reviewed the manuscript as a whole.
-These model reviews give no independent human verification of the proofs.
+\section*{Acknowledgments}
+OpenAI Codex contributed to the bounds, proofs, counterexample
+searches, literature review, numerical study and writing.
+Separate Codex sessions reviewed Sections~\ref{coord}
+and~\ref{average}, Appendix~\ref{smooth} and the full manuscript.
+These checks do not constitute independent human verification.
 
 \clearpage
 \begingroup
