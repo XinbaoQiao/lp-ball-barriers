@@ -2,6 +2,11 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
 \usepackage[letterpaper,margin=1in,footskip=24pt]{geometry}
+\usepackage{tikz}
+\definecolor{ocean}{HTML}{096966}
+\definecolor{muted}{HTML}{435363}
+\newcommand{\guidehead}[1]{\par\medskip\noindent{\large\bfseries\color{ocean}#1\par}\nobreak\smallskip}
+\newcommand{\guidelink}[2]{\hyperref[#1]{#2}}
 \usepackage{hyperref}
 \definecolor{wine}{HTML}{762239}
 \hypersetup{colorlinks=true,urlcolor=wine,linkcolor=wine,citecolor=wine,
@@ -33,58 +38,181 @@ pdfauthor={},pdfsubject={Interior-point methods and convex lifts}}
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-\vspace*{0.52in}
+\pdfbookmark[0]{Two sensors and one error budget}{firstlook}
 \begin{center}
-{\LARGE\bfseries Sharp Bounds for Self-Concordant Barriers\\[5pt]
+{\LARGE\bfseries Sharp Bounds for Self-Concordant Barriers\\[4pt]
 on $\ell_p$ Balls and Their Approximate Lifts\par}
-\par\medskip
-{\large Working paper \enspace$\cdot$\enspace December 2026\par}
+\medskip
+{\sffamily\small\color{muted}Working paper \enspace$\cdot$\enspace December 2026\par}
 \end{center}
-\vspace{0.22in}
-\begin{center}\large\bfseries Abstract\end{center}
-\noindent
-The Euclidean ball admits a self-concordant barrier of parameter one
-in every dimension. For any other fixed exponent $p$, we show that
-every barrier on the unit ball of $\ell_p^n$ has parameter at least
-linear in $n$. This resolves a conjecture of Bubeck, Cohen, Lee and Li
-(STOC 2018), who proved a nearly linear bound for $2<p<\infty$ under
-coordinate sign symmetry. At $p=4$ their unrestricted lower bounds
-give $\Omega(\sqrt n)$.
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\guidehead{Two sensors share one error budget}
+Suppose the errors in two readings have sizes $x$ and $y$. Both can be
+as large as one on their own. If one reading is already close to that
+limit, how much room is left for error in the other?
 
-We also determine how the parameter grows as $p$ moves away from two.
-Write $\nu_*$ for the infimum over all standard self-concordant
-barriers and put $d=|1-2/p|$. Then
-\[
- \nu_*(B_p^n)-1=\Theta\!\left((n-1)^{2/3}d^2+(n-1)d^3\right).
-\]
-The constants are uniform over $1\le p\le\infty$. Near two, the
-parameter stays bounded precisely when $|p-2|=O(n^{-1/3})$.
+A common rule is to square both errors and keep the sum at or below one.
+The boundary is a circle. Change the exponent from 2 to 2.1 and the
+radius changes by less than \textbf{1.7\%} in every direction.
 
-Suppose we allow auxiliary variables and a multiplicative error $D\ge1$.
-Among all convex lifts whose affine image contains $B_p^n$ and lies
-in $DB_p^n$, the infimum of the total barrier parameter
-is $\Theta(1+nd^3D^{-2/d})$ for $p\ne2$. The same bound holds without
-auxiliary variables. For fixed $p\ne2$, the minimum total number of
-factors in a lift using Lorentz cones, three-dimensional power cones
-and half-lines is $\Theta_p(1+nD^{-2/d})$.
+Now fix the first error at $0.9999$. The second can reach about
+$0.01414$ under the old rule and $0.01773$ under the new one.
+That is \textbf{25\% more room} for the second error.
+% At angle t the radial distance is 1/(cos(t)^p+sin(t)^p)^(1/p).
+% The two bar lengths use (1-0.9999^p)^(1/p) on a common linear axis.
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small\sffamily,inner sep=1pt]
+  \node[anchor=west,font=\sffamily\bfseries] at (0,150) {The whole budget};
+  \node[anchor=west,font=\sffamily\bfseries] at (206,150) {With the first error fixed at 0.9999};
+  \node[anchor=west,text=muted] at (0,134) {Both error magnitudes};
+  \node[anchor=west,text=muted] at (206,134) {Limit on the second error};
+  \begin{scope}[shift={(28pt,22pt)},x=96pt,y=96pt]
+    \draw[muted!55] (0,1.05) -- (0,0) -- (1.06,0);
+    \draw[ocean,line width=1.4pt,domain=0:90,samples=61,variable=\t]
+      plot ({cos(\t)/(abs(cos(\t))^2.1+abs(sin(\t))^2.1)^(1/2.1)},
+            {sin(\t)/(abs(cos(\t))^2.1+abs(sin(\t))^2.1)^(1/2.1)});
+    \draw[wine,line width=1.1pt,dash pattern=on 3pt off 2pt]
+      (1,0) arc[start angle=0,end angle=90,radius=96pt];
+    \node[below left,text=muted] at (0,0) {0};
+    \node[below,text=muted] at (1,0) {1};
+    \node[left,text=muted] at (0,1) {1};
+    \node[below,text=muted] at (0.5,-0.055) {First};
+    \node[rotate=90,text=muted] at (-0.14,0.5) {Second};
+  \end{scope}
+  \draw[muted!22] (178,3) -- (178,158);
+  \draw[wine,dash pattern=on 3pt off 2pt,line width=1.3pt] (207,106)--(229,106);
+  \node[anchor=west,text=wine] at (235,106) {Exponent 2};
+  \fill[wine] (207,82) rectangle +(141.418,13);
+  \node[anchor=west] at (354,88.5) {0.01414};
+  \draw[ocean,line width=1.5pt] (207,59)--(229,59);
+  \node[anchor=west,text=ocean] at (235,59) {Exponent 2.1};
+  \fill[ocean] (207,35) rectangle +(177.282,13);
+  \node[anchor=west] at (390,41.5) {0.01773};
+  \draw[muted!65] (207,23) -- (407,23);
+  \foreach \x/\v in {207/0,307/0.01,407/0.02}{
+    \draw[muted!65] (\x,23) -- (\x,20);
+    \node[below,text=muted] at (\x,17) {\v};
+  }
+\end{tikzpicture}
+\end{center}
+The two percentages measure different things. On the left we measure
+from the origin. On the right we measure only the sliver of room left
+once the first error is fixed. Try it with a calculator. Set $x=0.9999$
+and evaluate $y=(1-x^p)^{1/p}$ for each exponent. The largest change
+in radius occurs along the diagonal, where $x=y$. The ratio there is
+$2^{1/42}\approx1.01664$.
 
-To remove the symmetry assumption we compare increments of the convex
-conjugate in sparse and dense random directions. Mixing the two laws
-lets us control all coordinate replacements with one gradient bound.
-To measure a small excess over one, we magnify the ball near a pole
-and use near equality in the normal direction to bound a scale average
-of the absolute tangential third derivative. The matching construction
-smooths all Euclidean blocks at a common scale.
+\guidehead{Why the difference matters to an optimizer}
+An interior-point method looks for a good solution by moving inside
+the allowed region. It uses a \emph{barrier}, a penalty that rises
+without bound near the edge. The way this penalty bends helps the
+method decide how far it can safely move.
+
+A close match in overall size may tell us little about those last few
+steps. Can we design a different barrier that works just as well when
+the shape changes? The answer depends on how many readings share the
+budget and how much error we can tolerate in the model.
+
+\newpage
+\thispagestyle{empty}
+\pdfbookmark[0]{What a modeler can change}{choices}
+{\LARGE\bfseries What changes when there are many sensors?\par}
+\medskip
+Imagine combining readings from several sensors into one estimate.
+The picture shows error sizes, but each reading can be too high or
+too low. The weights in the estimate may favor one sensor today and
+spread evenly across thousands tomorrow. We want one model that bounds
+the worst possible error for \emph{every} choice of weights.
+
+\guidehead{Why a small change can add up}
+A barrier has a number called its \emph{parameter}. A smaller number gives
+a better bound on how many steps a standard interior-point method
+needs. For the sum of squares, the best number is one, whether there
+are two readings or two million.
+
+Keep the exponent at 2.1 instead, and the best parameter eventually
+grows in proportion to the number of readings. Even if the exponent
+moves toward 2 as we add sensors, the parameter can keep growing.
+
+The picture alone cannot explain this growth. To see why the number
+of sensors matters, try two ways to combine the readings. Draw the
+weights independently. In one test each sensor gets weight $+1$ or $-1$ at random. In the other, each
+sensor has a one-in-four chance of getting weight $+2$ or $-2$ and
+otherwise gets zero. In both tests the average squared weight is one.
+
+Squaring a weight of two gives four, which exactly offsets using it
+only a quarter of the time. The worst-case errors do not balance
+so neatly. On average the first test gives a larger error.
+Section~\ref{coord} shows why a barrier with a small parameter cannot
+keep up with the growing gap.
+
+\guidehead{What a modeler can change}
+Adding extra variables can make a model easier to work with. If the
+set of possible errors must stay exactly the same, however, no choice
+of extra variables can lower the best barrier parameter.
+
+Suppose the worst-case error is 10 units. Would a bound of 10.6 be
+acceptable? With that 6\% tolerance we can group 10,000 sensors in
+sets of ten at exponent 2.1. Within each group take the square root
+of the sum of squared errors. Apply the original budget rule to the
+1,000 group totals, then rescale to keep all the original possibilities.
+The bound stays within 6\% for every choice of weights. A single
+enclosing ellipsoid would need more than 24\%.
+
+If we keep the exponent at 2.1 and add more sensors, even a 6\%
+tolerance leaves the parameter growing linearly. Now let the exponent
+approach 2 as the number $n$ of readings grows. For $p=2+n^{-1/4}$,
+the best parameter for the exact budget grows like $n^{1/4}$. Yet a
+relative tolerance that tends to zero can keep it bounded.
+Section~\ref{discussion} works out both examples.
+
+\guidehead{What this says about running time}
+The parameter appears in an upper bound on the number of steps.
+A solver may take fewer steps, and the work per step can vary.
+For a single fixed set of weights, one can even compute the worst-case
+error directly. The tradeoff here concerns a model that will be reused.
+
+\medskip
+{\small\sffamily\color{muted}\guidelink{intro}{Main results}\quad
+\guidelink{ideas}{Proof ideas}\quad
+\guidelink{discussion}{The accuracy threshold}\quad
+\guidelink{smooth}{Extra variables}\par}
+\endgroup
 \end{titlepage}
 \setcounter{page}{1}
 \hypersetup{pageanchor=true}
+\pdfbookmark[0]{Abstract}{technicalabstract}
+\begin{abstract}
+The Euclidean ball admits a self-concordant barrier of parameter one
+in every dimension. For every other fixed $p$, we prove that the best
+parameter on the $\ell_p$ unit ball grows linearly with dimension.
+This resolves a conjecture of Bubeck, Cohen, Lee and Li (STOC 2018)
+without assuming any symmetry of the barrier.
+
+How close must $p$ be to two for the parameter to stay bounded?
+The transition occurs at $|p-2|\asymp n^{-1/3}$. More precisely,
+write $\nu_*$ for the infimum over all standard self-concordant
+barriers and put $d=|1-2/p|$. Uniformly for $1\le p\le\infty$,
+\[
+ \nu_*(B_p^n)-1=\Theta\!\left((n-1)^{2/3}d^2+(n-1)d^3\right).
+\]
+Allowing a factor $D\ge1$ in every linear objective changes the order
+of the total parameter to $\Theta(1+nd^3D^{-2/d})$ for $p\ne2$.
+This holds even with arbitrarily many auxiliary variables. For fixed
+$p\ne2$, we also determine how many standard cone factors are needed
+to achieve this accuracy.
+\end{abstract}
 \section{Introduction}\label{intro}
-The barrier $-\log(1-\norm x_2^2)$ has parameter one on the Euclidean
-unit ball, whatever the dimension. Now set $p=2+n^{-1/4}$. The unit
-ball of $\ell_p^n$ lies between two concentric Euclidean balls whose
-radii have ratio $n^{(1-2/p)/2}=1+o(1)$. Yet even the best barrier
-parameter on this ball grows as $n^{1/4}$. How accurately must we
-represent the ball to incur this cost?
+Consider $n$ readings with a shared error budget. If the errors are
+$x_1,\ldots,x_n$, the rule $\sum_i x_i^2\le1$ gives a Euclidean ball.
+On its interior the penalty $-\log(1-\norm x_2^2)$ has parameter one.
+Now replace each square by $|x_i|^p$ with $p=2+n^{-1/4}$. The new
+ball lies between concentric Euclidean balls whose radii have ratio
+$n^{(1-2/p)/2}=1+o(1)$. In every direction the two boundaries approach
+each other. Yet the best barrier parameter on the new ball grows as
+$n^{1/4}$.
 
 In the classical short-step analysis of interior-point methods,
 the parameter $\nu$ contributes a factor of order $\sqrt{\nu}$ to
@@ -113,6 +241,10 @@ Vladu~\cite{vladu} uses adaptive steps and amortization to improve on
 the usual iteration scale for certain problems involving M-matrices.
 
 \subsection{Main results}
+Two inequalities explain the role of the parameter.
+The first controls how quickly its curvature can change along a line.
+The second compares its slope with that curvature. We want the
+smallest possible constant $\nu$ in the second inequality.
 A standard self-concordant barrier of parameter $\nu$ on a nonempty open
 convex domain $U$ is a $C^3$ function $F$ with positive definite Hessian
 that tends to $+\infty$ at every finite boundary point and satisfies,
@@ -160,6 +292,11 @@ quadratic in $d$, a factor of order $1/d$ larger than the cubic term.
 If $p=2$ or $n=1$, the parameter is exactly one.
 
 \lead{Approximations and lifts}
+In the sensor example, the modeler can group readings or add variables
+to describe them. Only the errors in the original coordinates matter
+to the user. We call the higher-dimensional description a \emph{lift} and the map back to
+the original coordinates $\pi$. The factor $D$ limits how much the
+model can overestimate the worst-case error of any weighted sum.
 For a bounded full-dimensional open convex $K\subset\R^n$ containing zero
 and $1\le D<\infty$, define
 \[
@@ -191,6 +328,11 @@ Thus every fixed distortion still requires a parameter linear in
 dimension, even if the lift has arbitrarily many auxiliary variables.
 For $p$ close to two the distortion exponent $2/d$ diverges. This makes
 uniform constants important even for very small errors.
+
+A different question arises when a solver accepts only certain kinds
+of constraints. How many such pieces must we put together? We count
+one for each cone in the following list, even if a single cone has
+many variables.
 
 \begin{theorem}[Number of cone factors]\label{count}
 Take an affine slice of a product of Lorentz cones of arbitrary dimension,
@@ -406,6 +548,12 @@ and~\ref{quadratic}. The construction in Section~\ref{upper}
 and the cone count in Section~\ref{end} are independent of that step.
 
 \section{Basic calculus and bounded images}\label{calc}
+If a model contains extra variables, a natural way to remove them is
+to choose the cheapest values of those variables for each original
+point. This works on a bounded set. On an unbounded set the penalty
+can decrease forever along a hidden direction. We show how to work
+on bounded pieces instead.
+
 Definition 3 of~\cite{bcll} allows a positive semidefinite Hessian.
 Testing both signs of a direction gives~\eqref{sc}. On a bounded
 domain positive definiteness follows. Along a line, $q=F''\ge0$
@@ -487,6 +635,12 @@ Appendix~\ref{smooth}, together with the construction that gets around this obst
 
 
 \section{A lower bound stable under approximation}\label{sparse}
+For a vector of weights $y$, the support function $h_C(y)$ gives the
+worst possible weighted error. Subtracting the barrier gives a smoother
+quantity $H(y)$. We will compare the two by doubling the weights and
+measuring the change in $H$. This keeps the error in the comparison
+bounded even for large weights.
+
 Let $C$ be bounded, open and convex with $B_p^n\subseteq C\subseteq DB_p^n$,
 and let $F$ have parameter $\nu$ on $C$. Write $h_C$ for the support
 function and
@@ -504,6 +658,14 @@ $0\le h_C(z)-\ip{z}{\nabla H(sz)}\le\nu/s$. Integration gives
 \end{equation}
 
 \subsection{Coordinate replacements for \texorpdfstring{$2<p\le\infty$}{p above two}}\label{coord}
+For the exact ball take $D=1$. In one test each weight is an
+independent random sign. In the other, three quarters of the weights are zero on average
+and the rest have magnitude two. Each weight has mean zero and mean
+square one in both tests. This makes them indistinguishable to any
+quadratic polynomial in expectation. The worst-case weighted errors
+still separate them. To keep this separation when $D>1$, we make
+the second test sparser.
+
 Let $B=2D^{1/d}$. A dense coordinate has law $a$, uniform on $\{-1,1\}$.
 A sparse coordinate has law $b$, zero except with probability $B^{-2}$,
 when it is a uniform sign times $B$. Denote the corresponding product
@@ -656,8 +818,13 @@ Theorem~\ref{approx}.
 
 
 \section{The excess on the exact ball}\label{lower}
-The sparse test alone yields a bound on the total parameter. To detect
-a small excess we isolate the contribution of one nearly vertical chord.
+Every barrier has parameter at least one. A bound of $0.01$ on the
+total parameter would therefore tell us nothing. The same bound on
+the \emph{excess} over one would be informative. To separate the two,
+we return to the thin region near the tip of the ball in the opening
+picture. We enlarge that region and subtract the contribution already
+present for the Euclidean ball.
+
 Assume $n\ge2$, $1\le p<\infty$, $p\ne2$, and let $F$ have an admissible
 parameter $1+\eps$, $\eps>0$. A barrier of parameter one may be tested
 at every such $\eps$. Put $m=n-1$ and $S=md^3$.
@@ -717,6 +884,10 @@ either variable, derivatives of $w$ are vertical and hence orthogonal
 to $w$ in the Hessian metric. In particular $|T_s|\le2Q_s^{3/2}$.
 
 \subsection{A cubic lower bound at every finite exponent}\label{cubic}
+We now sample points near the tip of the ball. The two distributions
+agree in expectation on every quadratic polynomial, as in
+Section~\ref{coord}. Here their expected boundary heights differ by
+at least a constant times $d^3$ per coordinate.
 Use horizontal coordinates $y_i=d^{2/p}z_p(v_i)$ with
 \[
  z_p(v)=
@@ -1000,6 +1171,10 @@ we obtain $M\lesssim\eps^{1/4}$, as claimed.
 \end{proof}
 
 \subsection{The quadratic regime and the endpoints}\label{quadratic}
+When $S$ is small, $S^{2/3}$ is larger than $S$. To recover this
+stronger bound we repeat the comparison at a larger spatial scale.
+Lemma~\ref{tangent} keeps the Taylor error small enough after we
+average over $s$.
 It remains to consider $0<S\le c_0$ for a sufficiently small absolute
 $c_0\le1/27$, so $3/2\le p\le3$. We may assume $\eps\le1$. Put
 $\lambda=dS^{-1/6}$. Then $d\le\lambda\le S^{1/6}\le1$ and
@@ -1052,6 +1227,12 @@ For $n=1$ or $p=2$ the baseline one suffices.
 
 
 \section{A barrier for Euclidean blocks}\label{upper}
+We now need an actual barrier that achieves the predicted order.
+Group the coordinates and measure each group by its Euclidean length.
+The key is to pay for the number of groups, regardless of how many
+coordinates each group contains. Section~\ref{end} will use this
+freedom to trade accuracy for a smaller parameter.
+
 Let $u=(u_1,\dots,u_k)$ have Euclidean vector blocks of arbitrary
 positive dimensions. Write
 $N_p(u)=(\sum_i\norm{u_i}_2^p)^{1/p}$ for finite $p$, and
@@ -1235,6 +1416,11 @@ all exponents. When $n\ge2$, use $k=n$ scalar blocks and $n\le2(n-1)$
 in~\eqref{block} to finish the proof of Theorem~\ref{ball}.
 
 \section{Matching approximation and representation bounds}\label{end}
+Larger groups reduce the number of blocks, but they can change
+the budget by more. A group of $h$ coordinates costs at most a factor
+$h^{d/2}$ in accuracy. We therefore choose the largest group size
+allowed by $D$.
+
 Suppose $d>0$. Partition the coordinates into $k=\lceil n/h\rceil$
 blocks of size at most $h=\min(n,\lfloor D^{2/d}\rfloor)$. If $p>2$,
 then $\norm x_p\le N_p(x)\le h^{d/2}\norm x_p$, including infinity.
@@ -1292,18 +1478,56 @@ not closed. This proves the lower bound. The explicit upper constructions
 work with weak inequalities for the closed balls by choosing exact
 block lengths and powers. This completes Theorem~\ref{count}.
 
-\section{Discussion}\label{discussion}
-Return to the opening example $p=2+n^{-1/4}$. If
-$D=1+a n^{-1/4}\log n$ for fixed $a\ge0$, then
+\clearpage
+\section{Choosing an accuracy target}\label{discussion}
+\lead{A budget for 10,000 sensors}
+Return to the error model on the first page. Take $p=2.1$, so
+$d=1/21$. Suppose we need a safe upper bound on the worst-case
+error for any weighted sum, and we can accept a 6\% overestimate.
+Section~\ref{end} gives a simple way to check a proposed group size.
+For groups of ten the factor is $10^{1/42}\approx1.05635$, within
+the budget. Treating all 10,000 sensors as one group would cost
+$(10{,}000)^{1/42}\approx1.24520$.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Number of groups & Worst relative overestimate\\
+\midrule
+Original budget & $10{,}000$ & $0$\\
+Groups of ten & $1{,}000$ & $5.64\%$\\
+One enclosing Euclidean ball & $1$ & $24.52\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The percentages are rounded. The grouped model attains its worst
+ratio when only one sensor has nonzero weight. In that case the
+original worst-case error for unit weight is one and the new one is
+the rescaling factor. No change of center or axes can make a single
+ellipsoid meet the 6\% tolerance, by Section~\ref{ellipsoid}.
+The table counts groups. It gives no timing prediction.
+
+\lead{What happens as the number of sensors grows}
+At a fixed exponent of 2.1, any fixed tolerance still gives linear
+growth of the best parameter. A different picture emerges if
+$p=2+n^{-1/4}$. This agrees with the example at $n=10{,}000$, but now
+the exponent decreases as we add readings. Let the allowed
+relative overestimate be $a n^{-1/4}\log n$, where $a\ge0$ is fixed.
+This tolerance tends to zero. With $D=1+a n^{-1/4}\log n$,
+Theorem~\ref{approx} gives
 \[
  \log(D^{2/d})=4a\log n+o(1),\qquad
  \A_D(B_p^n)\asymp1+n^{1/4-4a}.
 \]
-The parameter stays bounded for $a\ge1/16$ and grows polynomially
-for $a<1/16$. By comparison, the least possible error for an ellipsoid
-is asymptotic to $\tfrac14 n^{-1/4}\log n$.
+With no error ($a=0$), the parameter grows as $n^{1/4}$. Halfway to
+the threshold ($a=1/32$), it grows as $n^{1/8}$. At $a=1/16$ it
+stays bounded, as it does for every larger fixed $a$. Using a single
+ellipsoid would require about four times as much relative error,
+since its best error is asymptotic to $\tfrac14 n^{-1/4}\log n$.
 
-The order of the choices matters. We require one formulation to work
+\lead{Scope of the guarantee}
+We require one formulation to work
 for all linear objectives. For a single objective on the ball, duality
 already gives the optimum. Nor can the lower bound hold for every
 affine section in a regression problem. A line through the origin
@@ -1311,6 +1535,7 @@ cuts out a bounded interval, which has parameter one. Even when the
 parameter is small, evaluating a barrier may be difficult. The projection
 argument in Appendix~\ref{smooth} gives no efficient evaluation procedure.
 
+\lead{Open questions}
 At $p=2+a n^{-1/3}$ with fixed $a\ne0$, the parameter stays bounded
 away from one and infinity. Does it converge? It is also open whether
 requiring invariance under signed permutations changes the exact infimum.
@@ -1321,11 +1546,15 @@ the analytic construction in Section~\ref{upper} shares one smoothing
 scale across blocks. A uniform factor count would tell us how much
 it costs to realize a small parameter using standard cones.
 
+\clearpage
 \appendix
 \section{Projection of the infimal parameter}\label{smooth}
-Lemma~\ref{slices} already suffices for the quantitative approximation
-bound. Here we justify passage to the exact image at the level of
-infima. The main point is to retain the standard $C^3$ definition.
+Imagine fixing the sensor errors and then minimizing the barrier
+over all auxiliary variables. The minimum may fail to exist. We give
+an example at the end of this appendix. Lemma~\ref{slices} replaces
+the unbounded lift by bounded pieces, enough to prove the order bounds.
+Here we show that passing to the whole image costs nothing in the
+infimum. The difficulty is to retain three continuous derivatives.
 
 \begin{proposition}\label{proj}
 Let $Q$ be a nonempty relatively open convex set and $\pi$ affine.
